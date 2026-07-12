@@ -39,15 +39,24 @@ const rise = {
   }),
 }
 
-/** Photos cycled through as the cursor moves — they trail behind like a tail. */
-const TRAIL_IMAGES = [
-  '/images/img-1.jpg',
-  '/images/img-2.jpg',
-  '/images/img-3.jpg',
-  '/images/img-4.jpg',
-  '/showreel-poster.jpeg',
-  '/showreel-tux-sq.jpeg',
+/**
+ * The media cycled through as the cursor moves — it trails behind like a tail.
+ * From /public/hover, in order: six stills and three clips. The clips play muted
+ * + looping in place rather than showing a dead first frame.
+ */
+const TRAIL_MEDIA = [
+  '/hover/1.jpeg',
+  '/hover/2.jpeg',
+  '/hover/3.jpeg',
+  '/hover/4.jpeg',
+  '/hover/5.jpeg',
+  '/hover/6.mp4',
+  '/hover/7.mp4',
+  '/hover/8.jpeg',
+  '/hover/9.mp4',
 ]
+
+const isVideo = (src: string) => src.endsWith('.mp4')
 
 type TrailItem = { id: number; x: number; y: number; src: string; rot: number }
 
@@ -64,7 +73,7 @@ export default function About() {
     if (Math.hypot(x - last.current.x, y - last.current.y) < 90) return
     last.current = { x, y }
     const id = idRef.current++
-    const src = TRAIL_IMAGES[imgRef.current++ % TRAIL_IMAGES.length]
+    const src = TRAIL_MEDIA[imgRef.current++ % TRAIL_MEDIA.length]
     const rot = (id % 2 ? 1 : -1) * (4 + (id % 4) * 3)
     setTrail((t) => [...t, { id, x, y, src, rot }])
     window.setTimeout(() => setTrail((t) => t.filter((it) => it.id !== id)), 850)
@@ -127,17 +136,28 @@ export default function About() {
       <div className="pointer-events-none absolute inset-0 z-0">
         <AnimatePresence>
           {trail.map((it) => (
-            <motion.img
+            <motion.div
               key={it.id}
-              src={it.src}
-              alt=""
               initial={{ opacity: 0, scale: 0.4 }}
               animate={{ opacity: 1, scale: 1, rotate: it.rot }}
               exit={{ opacity: 0, scale: 0.85 }}
               transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
               style={{ left: it.x, top: it.y, x: '-50%', y: '-50%' }}
-              className="absolute h-40 w-32 rounded-xl object-cover shadow-2xl grayscale md:h-52 md:w-40"
-            />
+              className="absolute h-40 w-32 overflow-hidden rounded-xl shadow-2xl grayscale md:h-52 md:w-40"
+            >
+              {isVideo(it.src) ? (
+                <video
+                  src={it.src}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <img src={it.src} alt="" className="h-full w-full object-cover" />
+              )}
+            </motion.div>
           ))}
         </AnimatePresence>
       </div>

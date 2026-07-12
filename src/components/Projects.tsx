@@ -1,7 +1,8 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   motion,
   useScroll,
+  useSpring,
   useTransform,
   useMotionTemplate,
   type MotionValue,
@@ -38,6 +39,30 @@ const ROW = 57 // one label row
 const slotOf = (i: number) => HEAD + i * ROW
 const chrome = (i: number) => slotOf(i) + ROW // row i's BOTTOM edge = its media's top
 
+// ───────────────────────── the WORK title, phase one ─────────────────────────
+// The panel OPENS on the word WORK, staggered in the middle of the screen. As you
+// scroll, the letters tear apart diagonally to the four corners while the
+// Project / Industry / Link line climbs up from below — and then the first
+// project's row and video rise out of the bottom-left, all on this same pinned
+// panel. It is one continuous move, not a section handing off to another.
+const SPLIT = 46 // vh — how far the letters climb/sink
+const FAN = 16 // vw — how far they fan out sideways
+const WEIGHT = 450 // lighter than the .poster default (900)
+
+// vert: -1 climbs, +1 sinks.  fan: sideways reach, in units of FAN — the outer
+// pair throws further than the inner pair, which opens the diagonal up.
+// nudge/drop = offsets at REST; land/sink = offsets once parked in the corner.
+// The two ends are independent, so retuning one can't drag the other.
+const LETTERS = [
+  { ch: 'W', vert: -1, fan: -1.15, nudge: 0, drop: -35, land: 45, sink: 0 },
+  { ch: 'O', vert: 1, fan: -0.5, nudge: 0, drop: 80, land: 0, sink: 49 },
+  { ch: 'R', vert: -1, fan: 0.5, nudge: 0, drop: -35, land: -70, sink: 0 },
+  { ch: 'K', vert: 1, fan: 1.15, nudge: 0, drop: 80, land: -85, sink: 49 },
+]
+
+const easeInOut = (t: number) =>
+  t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
+
 type Win = {
   enterStart: number
   enterEnd: number
@@ -46,12 +71,14 @@ type Win = {
 }
 
 /**
- * Sequential timeline. Each project ENTERS as one motion — the label row climbs
- * from the bottom of the screen into its slot while its media grows underneath
- * it, glued to the row's bottom edge — then holds, then the media collapses
- * upward and the next project enters.
+ * Sequential timeline. The WORK letters spread over the INTRO window; then each
+ * project ENTERS as one motion — the label row climbs from the bottom of the
+ * screen into its slot while its media grows underneath it, glued to the row's
+ * bottom edge — then holds, then the media collapses upward and the next project
+ * enters.
  */
-function buildTimeline(n: number): Win[] {
+function buildTimeline(n: number) {
+  const INTRO = 3 // the WORK letters tearing apart + the heading climbing in
   const ENTER = 3
   const HOLD = 0.7
   const LAST_HOLD = 0.3 // short — the last image starts sweeping away sooner
@@ -64,7 +91,14 @@ function buildTimeline(n: number): Win[] {
   const enters: [number, number][] = []
   const closes: ([number, number] | null)[] = []
 
-  enters[0] = take(ENTER)
+  // phase one: the letters tear apart and the heading climbs in. The first
+  // project then rises DURING the tail of it, so there is no dead beat between
+  // the title and the work.
+  const intro = take(INTRO)
+
+  enters[0] = [intro[0] + INTRO * 0.55, intro[1] + ENTER]
+  t = enters[0][1]
+
   for (let i = 0; i < n; i++) {
     const last = i === n - 1
     take(last ? LAST_HOLD : HOLD)
@@ -81,7 +115,7 @@ function buildTimeline(n: number): Win[] {
   }
 
   const total = t
-  return Array.from({ length: n }, (_, i) => {
+  const wins: Win[] = Array.from({ length: n }, (_, i) => {
     const close = closes[i]
     return {
       enterStart: enters[i][0] / total,
@@ -92,12 +126,62 @@ function buildTimeline(n: number): Win[] {
       closeEnd: close ? close[1] / total : 10,
     }
   })
+
+  return { wins, introStart: intro[0] / total, introEnd: intro[1] / total }
 }
 
 const TIMELINE = buildTimeline(PROJECTS.length)
-const windows = (i: number) => TIMELINE[i] ?? TIMELINE[0]
+const windows = (i: number) => TIMELINE.wins[i] ?? TIMELINE.wins[0]
+const INTRO_WIN: [number, number] = [TIMELINE.introStart, TIMELINE.introEnd]
 
-const ROW_CLS = 'grid grid-cols-12 items-center gap-4 px-6 md:px-10'
+// pulled in from the left so the line clears the fixed MEET RØJ wordmark
+const ROW_CLS = 'grid grid-cols-12 items-center gap-4 pl-40 pr-6 md:pl-64 md:pr-10'
+const HEAD_TOP = 32 // px — where the heading line parks (matches the sticky's pt-8)
+
+/**
+ * One letter of WORK, scrubbed from its staggered start out to its own corner.
+ *
+ * The travel is animated as plain NUMBERS (px), resolved from the measured
+ * viewport — never as strings. Framer can only blend two strings that share a
+ * structure, so interpolating `"49px"` → `"calc(49px + 46vh)"` silently degrades
+ * to an immediate flip at the midpoint, which reads as a snap, not a move.
+ */
+function Letter({
+  ch,
+  vert,
+  fan,
+  nudge,
+  drop,
+  land,
+  sink,
+  w,
+  h,
+  p,
+}: {
+  ch: string
+  vert: number
+  fan: number
+  nudge: number
+  drop: number
+  land: number
+  sink: number
+  w: number
+  h: number
+  p: MotionValue<number>
+}) {
+  const x = useTransform(p, INTRO_WIN, [nudge, land + (fan * FAN * w) / 100], {
+    ease: easeInOut,
+  })
+  const y = useTransform(p, INTRO_WIN, [drop, sink + (vert * SPLIT * h) / 100], {
+    ease: easeInOut,
+  })
+
+  return (
+    <motion.span style={{ x, y }} className="inline-block">
+      {ch}
+    </motion.span>
+  )
+}
 
 /** The label row: climbs from the bottom of the screen into its slot, then stays. */
 function Row({
@@ -130,14 +214,14 @@ function Row({
         <span className="col-span-12 text-base md:col-span-5 md:text-xl">
           {project.name}
         </span>
-        <span className="col-span-8 text-base md:col-span-5 md:text-xl">
+        <span className="col-span-8 text-base md:col-span-5 md:pl-8 md:text-xl">
           {project.industry}
         </span>
         <a
           href={project.url}
           target="_blank"
           rel="noreferrer"
-          className="col-span-4 text-left text-base underline-offset-4 transition-opacity hover:underline hover:opacity-60 md:col-span-2 md:text-xl"
+          className="col-span-4 text-right text-base underline-offset-4 transition-opacity hover:underline hover:opacity-60 md:col-span-2 md:text-xl"
         >
           {hostOf(project.url)} <span aria-hidden="true">&#8599;</span>
         </a>
@@ -213,9 +297,32 @@ function Media({
 
 export default function Projects() {
   const ref = useRef<HTMLDivElement>(null)
+
+  // the letters travel in real pixels, so the vw/vh reach has to be resolved
+  // against the live viewport
+  const [dim, setDim] = useState({ w: 1440, h: 800 })
+  useEffect(() => {
+    const on = () => setDim({ w: window.innerWidth, h: window.innerHeight })
+    on()
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
+
   const { scrollYProgress: p } = useScroll({
     target: ref,
     offset: ['start start', 'end end'],
+  })
+  // The letters follow a SPRING chasing the scroll rather than the scroll itself,
+  // so a flick of the wheel doesn't snap them — they glide after it and settle.
+  // Kept stiff: a soft spring lags a fast scroll then catches up in a rush, which
+  // is the very snap we're avoiding. The rows and videos stay on the RAW scroll,
+  // since their geometry has to line up to the pixel.
+  const pLetters = useSpring(p, { stiffness: 140, damping: 32, mass: 0.4 })
+
+  // the heading line climbs up from the bottom WHILE the letters tear apart, and
+  // parks where the rows stack down from
+  const headY = useTransform(pLetters, INTRO_WIN, [dim.h - HEAD_TOP, 0], {
+    ease: easeInOut,
   })
   // The UNPIN scroll: 0 exactly when the panel lets go (container bottom hits the
   // viewport bottom) → 1 once the container has fully scrolled off the top. This
@@ -239,7 +346,7 @@ export default function Projects() {
     // no bg on the section — the cream lives on the retracting panel below, so the
     // next section can show through as it pulls back
     <section id="work" className="relative z-10 text-ink">
-      <div ref={ref} className="relative h-[240vh]">
+      <div ref={ref} className="relative h-[340vh]">
         <div className="sticky top-0 h-screen overflow-hidden pt-8">
           {/* the cream sheet the whole panel is printed on — retracts upward at the end */}
           <motion.div
@@ -247,12 +354,31 @@ export default function Projects() {
             className="absolute inset-x-0 top-0 z-0 bg-cream"
           />
 
-          {/* heading sits at the top, in flow */}
-          <div className={`${ROW_CLS} relative z-10 pb-4 text-base text-ink md:text-xl`}>
+          {/* PHASE ONE — the word WORK, tearing apart to the corners. z-5 keeps it
+              under the rows and the videos, so the work lands ON TOP of the title
+              rather than fighting it. It never fades: it just parks and scrolls
+              off with the panel. */}
+          <motion.h2
+            style={{
+              fontVariationSettings: `'wdth' 125, 'wght' ${WEIGHT}`,
+              fontWeight: WEIGHT,
+            }}
+            className="poster pointer-events-none absolute inset-0 z-5 flex select-none items-center justify-center whitespace-nowrap text-[20vw] leading-none tracking-[0.01em]"
+          >
+            {LETTERS.map((l) => (
+              <Letter key={l.ch} {...l} w={dim.w} h={dim.h} p={pLetters} />
+            ))}
+          </motion.h2>
+
+          {/* the heading, climbing in from below as the letters spread */}
+          <motion.div
+            style={{ y: headY }}
+            className={`${ROW_CLS} absolute inset-x-0 top-8 z-10 text-base text-ink md:text-xl`}
+          >
             <span className="col-span-12 md:col-span-5">Project</span>
-            <span className="col-span-8 md:col-span-5">Industry</span>
-            <span className="col-span-4 text-left md:col-span-2">Link</span>
-          </div>
+            <span className="col-span-8 md:col-span-5 md:pl-8">Industry</span>
+            <span className="col-span-4 text-right md:col-span-2">Link</span>
+          </motion.div>
 
           {PROJECTS.map((project, i) => (
             <Row key={project.name} project={project} index={i} p={p} />
