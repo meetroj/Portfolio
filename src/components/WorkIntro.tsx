@@ -12,16 +12,19 @@ import { motion, useScroll, useTransform } from 'framer-motion'
 
 // how far the pair that hangs low sits below the line, before the scroll starts
 const DROP = 49 // px
-// how far apart the two pairs are driven at the end of the scroll
+// how far apart the two pairs are driven sideways over the scroll
 const SPREAD = 14 // vw
+// how far they pull APART vertically: W and R climb, O and K sink
+const SPLIT = 12 // vh
 // the whole word's lift as it hands off
 const LIFT = -18 // vh
 
+// dir: which way it slides sideways. vert: -1 climbs, +1 sinks.
 const LETTERS = [
-  { ch: 'W', drop: 0, dir: -1 },
-  { ch: 'O', drop: DROP, dir: -1 },
-  { ch: 'R', drop: 0, dir: 1 },
-  { ch: 'K', drop: DROP, dir: 1 },
+  { ch: 'W', drop: 0, dir: -1, vert: -1 },
+  { ch: 'O', drop: DROP, dir: -1, vert: 1 },
+  { ch: 'R', drop: 0, dir: 1, vert: -1 },
+  { ch: 'K', drop: DROP, dir: 1, vert: 1 },
 ]
 
 /** One letter, scrubbed from its staggered start out to its spread-apart end. */
@@ -29,17 +32,24 @@ function Letter({
   ch,
   drop,
   dir,
+  vert,
   p,
 }: {
   ch: string
   drop: number
   dir: number
+  vert: number
   p: ReturnType<typeof useScroll>['scrollYProgress']
 }) {
-  // SPLIT is the window the letters actually travel over. Before it they simply
-  // hold, staggered, so the word can be read as a title first.
+  // The letters hold, staggered, until the scroll actually starts — so the word
+  // reads as a title first. Then they tear apart: sideways into two pairs, and
+  // vertically with W/R climbing while O/K sink.
   const x = useTransform(p, [0.1, 0.75], ['0vw', `${dir * SPREAD}vw`])
-  const y = useTransform(p, [0.1, 0.75], [drop, 0])
+  const y = useTransform(
+    p,
+    [0.1, 0.75],
+    [`${drop}px`, `calc(${drop}px + ${vert * SPLIT}vh)`],
+  )
 
   return (
     <motion.span style={{ x, y }} className="inline-block">
@@ -69,7 +79,14 @@ export default function WorkIntro() {
             className="poster flex select-none whitespace-nowrap text-[20vw] leading-none tracking-[-0.03em]"
           >
             {LETTERS.map((l) => (
-              <Letter key={l.ch} ch={l.ch} drop={l.drop} dir={l.dir} p={p} />
+              <Letter
+                key={l.ch}
+                ch={l.ch}
+                drop={l.drop}
+                dir={l.dir}
+                vert={l.vert}
+                p={p}
+              />
             ))}
           </motion.h2>
         </div>
