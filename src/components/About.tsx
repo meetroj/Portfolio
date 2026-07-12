@@ -145,7 +145,7 @@ export default function About() {
       {/* giant ABOUT ME — each letter rises out of a mask as it scrolls in */}
       <h2
         ref={headingRef}
-        className="relative z-10 mb-6 flex flex-wrap pl-20 font-display text-[12vw] font-medium uppercase leading-[0.85] tracking-tight md:mb-10 md:pl-80 md:text-[8.5vw]"
+        className="relative z-10 mb-6 flex flex-nowrap whitespace-nowrap font-display text-[11vw] font-medium uppercase leading-[0.85] tracking-tight md:mb-10 md:pl-80 md:text-[8.5vw]"
       >
         {(() => {
           // reveal radiates from the CENTRE letter outward in pairs:

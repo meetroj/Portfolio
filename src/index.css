@@ -1,4 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Caveat:wght@500;600;700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Archivo is a VARIABLE font with a width axis (wdth 62–125). Pulling the full
+   axis lets us set wdth:125 / wght:900 for the poster face — a wide, geometric
+   black, the free stand-in for Monument Extended Black. Anton is condensed and
+   was pulling the wordmark the wrong way. */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Caveat:wght@500;600;700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -12,6 +16,27 @@
   --font-sans: 'Archivo', system-ui, sans-serif;
   --font-display: 'Montserrat', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-poster: 'Archivo', system-ui, sans-serif;
+}
+
+/* the poster face: Archivo pushed to its widest, heaviest corner */
+.poster {
+  font-family: var(--font-poster);
+  font-variation-settings: 'wdth' 125, 'wght' 900;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+/* paper grain over the ENTIRE site — the wall the whole thing is printed on */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.12;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='240' height='240' filter='url(%23p)'/></svg>");
 }
 
 @layer base {

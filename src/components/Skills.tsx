@@ -43,6 +43,12 @@ const CARDS: SkillCard[] = [
 ]
 const VISIBLE = 4 // cards shown at once
 
+// How far this section is pulled UP under the Work panel, and the scroll it gets
+// once pinned. The section is (OVERLAP + 100vh + SCROLL) tall in total; the pin
+// lasts SCROLL, of which the first OVERLAP is spent being uncovered.
+const OVERLAP = 100 // vh — how far it hides under the Work panel
+const SCROLL = 480 // vh — the pinned runway; raise this to slow the whole thing down
+
 /**
  * A single skill card BENT into a curved-glass panel: it unfolds from a thin
  * strip (scaleX) and sits on a shallow cylinder (rotateY) so the row bows.
@@ -113,28 +119,36 @@ export default function Skills() {
   }, [])
   const { w, h } = dim
 
+  // This section is pulled up by 100vh (-mt-[100vh]) so it is ALREADY pinned and
+  // in position behind the Work panel, and is uncovered as that panel's cream
+  // sheet retracts. That reveal costs the first 100vh of this section's own
+  // 280vh of scroll — so every keyframe is pushed back by LEAD, and the heading
+  // simply HOLDS, untouched, for the whole time it's being revealed.
+  const LEAD = OVERLAP / SCROLL // 100vh of 280vh
+  const at = (v: number) => LEAD + v * (1 - LEAD)
+
   // heading fragments spread out from the centred stack toward the edges,
   // shrink, then fade away
-  const aX = useTransform(p, [0, 0.62], [0, w * 0.62])
-  const aY = useTransform(p, [0, 0.62], [0, -h * 0.32])
-  const bX = useTransform(p, [0, 0.62], [0, -w * 0.68])
-  const bY = useTransform(p, [0, 0.62], [0, h * 0.02])
-  const cX = useTransform(p, [0, 0.62], [0, w * 0.62])
-  const cY = useTransform(p, [0, 0.62], [0, h * 0.34])
-  const tilt = useTransform(p, [0, 0.62], [0, 9])
-  const tiltMid = useTransform(p, [0, 0.62], [0, -12]) // middle line tilts DOWN
-  const headScale = useTransform(p, [0, 0.62], [1, 0.68])
-  const headOpacity = useTransform(p, [0.34, 0.5], [1, 0])
+  const aX = useTransform(p, [at(0), at(0.62)], [0, w * 0.62])
+  const aY = useTransform(p, [at(0), at(0.62)], [0, -h * 0.32])
+  const bX = useTransform(p, [at(0), at(0.62)], [0, -w * 0.68])
+  const bY = useTransform(p, [at(0), at(0.62)], [0, h * 0.02])
+  const cX = useTransform(p, [at(0), at(0.62)], [0, w * 0.62])
+  const cY = useTransform(p, [at(0), at(0.62)], [0, h * 0.34])
+  const tilt = useTransform(p, [at(0), at(0.62)], [0, 9])
+  const tiltMid = useTransform(p, [at(0), at(0.62)], [0, -12]) // middle line tilts DOWN
+  const headScale = useTransform(p, [at(0), at(0.62)], [1, 0.68])
+  const headOpacity = useTransform(p, [at(0.34), at(0.5)], [1, 0])
 
-  const capOpacity = useTransform(p, [0.58, 0.72], [0, 1])
-  const logoOpacity = useTransform(p, [0.05, 0.24], [1, 0])
+  const capOpacity = useTransform(p, [at(0.58), at(0.72)], [0, 1])
+  const logoOpacity = useTransform(p, [at(0.05), at(0.24)], [1, 0])
 
   // one rectangle mask grows from the centre outward, revealing the static
   // cards — fully open by 55%, then the pinned cards simply HOLD, unchanged,
   // for every remaining pixel of scroll down to the very end of the page
   const revealClip = useTransform(
     p,
-    [0.3, 0.55],
+    [at(0.3), at(0.55)],
     ['inset(50% 50% 50% 50%)', 'inset(0% 0% 0% 0%)'],
   )
   const shown = CARDS.map((card, index) => ({ card, index }))
@@ -142,8 +156,67 @@ export default function Skills() {
   const line =
     'whitespace-nowrap font-display text-4xl font-extrabold uppercase leading-[0.95] tracking-tight md:text-6xl'
 
+  // MOBILE: the pinned 3-D card fan doesn't fit a phone (cards overlap and get
+  // clipped), so serve a plain stacked layout instead — no sticky, no fan.
+  if (w < 768) {
+    return (
+      <section id="skills" className="relative z-10 px-6 py-24 text-cream">
+        <h2 className="font-display text-3xl font-extrabold uppercase leading-[1.05] tracking-tight">
+          Types of Skills
+          <br />
+          I Have &mdash; You Might Need
+        </h2>
+        <p className="mt-4 font-mono text-xs leading-relaxed text-cream/70">
+          The skills I reach for to design and ship fast, modern web products.
+        </p>
+
+        <div className="mt-10 flex flex-col gap-5">
+          {CARDS.map((card, i) => (
+            <motion.div
+              key={card.label}
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="rounded-2xl border border-cream/15 bg-[#141414] p-5"
+            >
+              <div className="flex items-baseline justify-between">
+                <span className="font-mono text-[11px] uppercase tracking-[0.25em] text-cream/50">
+                  {card.label}
+                </span>
+                <span className="font-mono text-[11px] text-cream/30">0{i + 1}</span>
+              </div>
+              <div className="mt-3 h-px w-full bg-cream/15" />
+              <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                {card.items.map((it) => (
+                  <li key={it} className="font-display text-base font-medium text-cream/90">
+                    {it}
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-5">
+          {STACK.map(({ Icon, name }) => (
+            <Icon key={name} title={name} className="h-6 w-6 text-cream/60" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
   return (
-    <section id="skills" ref={ref} className="relative z-10 h-[280vh] text-cream">
+    // z-0 + a negative top margin: this slides UNDER the Work panel, so it is
+    // already pinned and fully composed by the time that panel retracts off it.
+    // Height = the overlap it spends being revealed + its real pinned timeline.
+    <section
+      id="skills"
+      ref={ref}
+      style={{ marginTop: `-${OVERLAP}vh`, height: `${OVERLAP + SCROLL}vh` }}
+      className="relative z-0 text-cream"
+    >
       <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
         {/* centre skill cards — static fan; a single growing rectangle reveals them */}
         <motion.div style={{ clipPath: revealClip }} className="absolute inset-0 z-0">

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-label="Meet Roj">
+  <path fill="currentColor" d="M 55 258 C 270 244 480 190 630 138 C 706 112 786 108 852 152 C 788 122 710 134 640 162 C 480 226 270 262 55 264 Z"/>
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 292 216 C 302 152 318 74 344 66 C 370 58 358 148 378 158 C 400 169 412 84 448 62" stroke-width="12"/>
+    <path d="M 470 196 C 468 140 474 88 484 66 L 546 62 C 596 60 600 128 548 132 L 500 134 C 536 150 560 172 578 200" stroke-width="12"/>
+  </g>
+  <text x="450" y="322" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-weight="700" font-style="italic" font-size="44" letter-spacing="2" fill="currentColor">MEET ROJ</text>
+</svg>

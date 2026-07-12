@@ -137,14 +137,87 @@ function ScrollProgress() {
  * against whatever is behind, so it stays legible on both cream and black.
  */
 function Header({ hidden }: { hidden: boolean }) {
+  const [open, setOpen] = useState(false)
+
+  // lock body scroll while the mobile menu is open
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : ''
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [open])
+
   return (
-    <motion.header
-      animate={{ opacity: hidden ? 0 : 1, y: hidden ? -24 : 0 }}
-      transition={{ duration: 0.35, ease: 'easeOut' }}
-      className={`fixed inset-x-6 top-6 z-50 flex items-start justify-between mix-blend-difference md:inset-x-10 md:top-8 ${
-        hidden ? 'pointer-events-none' : ''
-      }`}
-    >
+    <>
+      {/* ── mobile menu overlay ── */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-60 flex flex-col items-center justify-center gap-8 bg-ink md:hidden"
+          >
+            {nav.map((l, i) => (
+              <motion.a
+                key={l}
+                href="#"
+                onClick={() => setOpen(false)}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.08 + i * 0.06, duration: 0.35 }}
+                className="font-display text-3xl font-black uppercase tracking-tight text-cream"
+              >
+                {l}
+              </motion.a>
+            ))}
+            <motion.a
+              href="#contact"
+              onClick={() => setOpen(false)}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.08 + nav.length * 0.06, duration: 0.35 }}
+              className="mt-4 border-b border-cream/40 pb-1 font-mono text-sm tracking-[0.15em] text-cream"
+            >
+              CONTACT ME ↗
+            </motion.a>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── hamburger / close (mobile only) — above the overlay ── */}
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-label={open ? 'Close menu' : 'Open menu'}
+        className={`fixed right-6 top-7 z-70 flex h-8 w-8 flex-col items-center justify-center gap-1.5 md:hidden ${
+          hidden && !open ? 'pointer-events-none opacity-0' : ''
+        }`}
+      >
+        <span
+          className={`block h-0.5 w-6 transition-all duration-300 ${
+            open ? 'translate-y-2 rotate-45 bg-cream' : 'bg-ink'
+          }`}
+        />
+        <span
+          className={`block h-0.5 w-6 transition-all duration-300 ${
+            open ? 'opacity-0' : 'bg-ink'
+          }`}
+        />
+        <span
+          className={`block h-0.5 w-6 transition-all duration-300 ${
+            open ? '-translate-y-2 -rotate-45 bg-cream' : 'bg-ink'
+          }`}
+        />
+      </button>
+
+      <motion.header
+        animate={{ opacity: hidden ? 0 : 1, y: hidden ? -24 : 0 }}
+        transition={{ duration: 0.35, ease: 'easeOut' }}
+        className={`fixed inset-x-6 top-6 z-50 flex items-start justify-between mix-blend-difference md:inset-x-10 md:top-8 ${
+          hidden ? 'pointer-events-none' : ''
+        }`}
+      >
       <a
         href="#"
         className="font-display text-lg font-black uppercase leading-[0.85] tracking-tight text-white md:text-2xl"
@@ -177,7 +250,8 @@ function Header({ hidden }: { hidden: boolean }) {
         {/* shine travels ALONG the line, left → right, on hover */}
         <span className="pointer-events-none absolute bottom-0 left-0 h-px w-1/2 -translate-x-full bg-linear-to-r from-transparent via-white to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[200%]" />
       </motion.a>
-    </motion.header>
+      </motion.header>
+    </>
   )
 }
 
@@ -338,8 +412,8 @@ function Hero() {
             />
           </motion.div>
 
-          {/* ── right: location meta ── */}
-          <span className="absolute right-6 top-[56%] z-30 font-mono text-[11px] tracking-[0.45em] text-ink md:right-10 md:text-sm">
+          {/* ── right: location meta (sits under the photo on phones) ── */}
+          <span className="absolute right-6 top-[68%] z-30 font-mono text-[9px] tracking-[0.3em] text-ink md:right-10 md:top-[56%] md:text-sm md:tracking-[0.45em]">
             BASED&nbsp;&nbsp;IN&nbsp;&nbsp;INDORE
           </span>
 
@@ -367,7 +441,9 @@ function App() {
       const el = document.getElementById('work')
       if (!el) return
       const r = el.getBoundingClientRect()
-      setHideHeader(r.top <= 8 && r.bottom > 140)
+      // Hidden for the whole pin AND most of the un-pin — the header only comes
+      // back once the Work panel is mostly gone and Skills has taken the screen.
+      setHideHeader(r.top <= 8 && r.bottom > window.innerHeight * 0.55)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
@@ -391,6 +467,7 @@ function App() {
           <Hero />
           <About />
           <Statement />
+          <WorkIntro />
           <Projects />
           <Skills />
           {/* footer-reveal is scoped to this wrapper: the sticky footer can
