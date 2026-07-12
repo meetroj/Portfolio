@@ -11,19 +11,32 @@ import {
 import Cover from './components/Cover'
 import About from './components/About'
 import Statement from './components/Statement'
-import WorkIntro from './components/WorkIntro'
 import Projects from './components/Projects'
 import Skills from './components/Skills'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 
-const nav = ['ABOUT ME', 'WORKS', 'SKILLS', 'CONNECT']
+// each entry points at the id of the section it scrolls to
+const nav = [
+  { label: 'ABOUT ME', href: '#myself' },
+  { label: 'WORKS', href: '#work' },
+  { label: 'SKILLS', href: '#skills' },
+  { label: 'CONNECT', href: '#contact' },
+]
 
 /** A centred nav link with a per-letter roll-up on hover; blurs in on load. */
-function NavItem({ label, index }: { label: string; index: number }) {
+function NavItem({
+  label,
+  href,
+  index,
+}: {
+  label: string
+  href: string
+  index: number
+}) {
   return (
     <motion.a
-      href="#"
+      href={href}
       initial={{ opacity: 0, y: -8, filter: 'blur(6px)' }}
       animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
       transition={{ delay: 0.25 + index * 0.08, duration: 0.5, ease: 'easeOut' }}
@@ -160,17 +173,17 @@ function Header({ hidden }: { hidden: boolean }) {
             transition={{ duration: 0.25 }}
             className="fixed inset-0 z-60 flex flex-col items-center justify-center gap-8 bg-ink md:hidden"
           >
-            {nav.map((l, i) => (
+            {nav.map(({ label, href }, i) => (
               <motion.a
-                key={l}
-                href="#"
+                key={label}
+                href={href}
                 onClick={() => setOpen(false)}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.08 + i * 0.06, duration: 0.35 }}
                 className="font-display text-3xl font-black uppercase tracking-tight text-cream"
               >
-                {l}
+                {label}
               </motion.a>
             ))}
             <motion.a
@@ -230,7 +243,7 @@ function Header({ hidden }: { hidden: boolean }) {
 
       <nav className="absolute left-1/2 hidden -translate-x-1/2 gap-6 md:flex lg:gap-12">
         {nav.map((l, i) => (
-          <NavItem key={l} label={l} index={i} />
+          <NavItem key={l.label} label={l.label} href={l.href} index={i} />
         ))}
       </nav>
 
@@ -438,13 +451,14 @@ function App() {
 
   useEffect(() => {
     if (phase !== 'ready') return
+    // The Work panel fills the top of the screen with its own type — the WORK
+    // letters, then the Project/Industry/Link line — so the fixed header is
+    // hidden the whole time it's holding the top, and comes back after.
     const onScroll = () => {
       const el = document.getElementById('work')
       if (!el) return
       const r = el.getBoundingClientRect()
-      // Hidden for the whole pin AND most of the un-pin — the header only comes
-      // back once the Work panel is mostly gone and Skills has taken the screen.
-      setHideHeader(r.top <= 8 && r.bottom > window.innerHeight * 0.55)
+      setHideHeader(r.top <= 8 && r.bottom > 140)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
@@ -468,7 +482,6 @@ function App() {
           <Hero />
           <About />
           <Statement />
-          <WorkIntro />
           <Projects />
           <Skills />
           {/* footer-reveal is scoped to this wrapper: the sticky footer can
