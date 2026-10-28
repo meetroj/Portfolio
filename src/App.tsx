@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   motion,
   AnimatePresence,
@@ -8,19 +8,17 @@ import {
   useTransform,
   type MotionValue,
 } from 'framer-motion'
-import Cover from './components/Cover'
+import GalleryLoader from './components/GalleryLoader'
 import About from './components/About'
-import Statement from './components/Statement'
-import Projects from './components/Projects'
-import Skills from './components/Skills'
+import OurWorks from './components/OurWorks'
+import ExperienceSection from './components/ExperienceSection'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 
 // each entry points at the id of the section it scrolls to
 const nav = [
   { label: 'ABOUT ME', href: '#myself' },
-  { label: 'WORKS', href: '#work' },
-  { label: 'SKILLS', href: '#skills' },
+  { label: 'SKILLS', href: '#experience' },
   { label: 'CONNECT', href: '#contact' },
 ]
 
@@ -339,13 +337,6 @@ function PeelStrip({ peel, i }: { peel: MotionValue<number>; i: number }) {
 
 /** Editorial hero: giant role headline, centred portrait, corner meta. */
 function Hero() {
-  const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress: p } = useScroll({
-    target: ref,
-    offset: ['start start', 'end start'],
-  })
-  // fade the hero out near the end so the About section slides onto a clean screen
-  const heroFade = useTransform(p, [0.8, 0.98], [1, 0])
   // the stack sticker is APPLIED on load: it starts rolled into a tube (peel=1)
   // and unrolls flat onto the page (peel→0), then just stays there.
   const peel = useMotionValue(1)
@@ -363,14 +354,15 @@ function Hero() {
   const stickerOpacity = useTransform(peel, [1, 0.97], [0, 1])
 
   return (
-    <div ref={ref} className="relative h-[160vh] bg-cream text-ink">
-      <div className="sticky top-0 h-screen overflow-hidden">
-        {/* whole hero drops down from the top once the intro images finish */}
+    // a plain screen that scrolls up and away normally; the next section's
+    // curved black cap follows directly beneath it in the flow, so the curve
+    // replaces the straight boundary line as it enters from the bottom
+    <div className="relative h-screen bg-cream text-ink">
+      <div className="relative h-full overflow-hidden">
         <motion.div
           initial={{ y: '-100%' }}
           animate={{ y: '0%' }}
           transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-          style={{ opacity: heroFade }}
           className="relative h-full w-full"
         >
           {/* ── giant role headline + index number ── */}
@@ -389,12 +381,14 @@ function Hero() {
             </h1>
           </div>
 
-          {/* ── portrait — reveals in place (top→bottom wipe) after the headline ── */}
+          {/* ── portrait — reveals in place (top→bottom wipe) after the headline.
+                 The dive into its hole is driven by the wrapper's scale above. ── */}
           <motion.div
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             transition={{ delay: 0.4, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute left-1/2 top-[34%] z-20 w-[52vw] max-w-56 -translate-x-1/2 md:top-[36%] md:w-[44vw] md:max-w-75"
+            style={{ x: '-50%' }}
+            className="absolute left-1/2 top-[34%] z-20 w-[52vw] max-w-56 md:top-[36%] md:w-[44vw] md:max-w-75"
           >
             <img
               src="/showreel-poster.jpeg"
@@ -426,8 +420,13 @@ function Hero() {
             />
           </motion.div>
 
-          {/* ── right: location meta (sits under the photo on phones) ── */}
-          <span className="absolute right-6 top-[68%] z-30 font-mono text-[9px] tracking-[0.3em] text-ink md:right-10 md:top-[56%] md:text-sm md:tracking-[0.45em]">
+          {/* ── right: location meta (sits under the photo on phones) ──
+                 Desktop `top` is derived, not guessed: the headline block starts
+                 at 16% and its two lines are vw-sized (2 × 12.5vw × 0.85 leading
+                 = 21.25vw) plus the @year span, so a fixed % would slide back
+                 under the letters on wider screens. The calc keeps it clear of
+                 the headline's baseline at every aspect ratio. */}
+          <span className="absolute right-6 top-[68%] z-30 font-mono text-[9px] tracking-[0.3em] text-ink md:right-10 md:top-[calc(16%_+_21.25vw_+_3.5rem)] md:text-sm md:tracking-[0.45em]">
             BASED&nbsp;&nbsp;IN&nbsp;&nbsp;INDORE
           </span>
 
@@ -437,6 +436,7 @@ function Hero() {
             empty folder to a finished, working product.
           </p>
         </motion.div>
+
       </div>
     </div>
   )
@@ -445,31 +445,12 @@ function Hero() {
 function App() {
   // cover → ready (hero mounts + animates in)
   const [phase, setPhase] = useState<'cover' | 'ready'>('cover')
-  // hide the fixed header while the Work section is filling the top of the screen
-  const [hideHeader, setHideHeader] = useState(false)
-
-
-  useEffect(() => {
-    if (phase !== 'ready') return
-    // The Work panel fills the top of the screen with its own type — the WORK
-    // letters, then the Project/Industry/Link line — so the fixed header is
-    // hidden the whole time it's holding the top, and comes back after.
-    const onScroll = () => {
-      const el = document.getElementById('work')
-      if (!el) return
-      const r = el.getBoundingClientRect()
-      setHideHeader(r.top <= 8 && r.bottom > 140)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [phase])
 
   return (
     <main className="relative">
       <AnimatePresence>
         {phase === 'cover' && (
-          <Cover key="cover" onDone={() => setPhase('ready')} />
+          <GalleryLoader key="loading" onComplete={() => setPhase('ready')} />
         )}
       </AnimatePresence>
 
@@ -478,12 +459,36 @@ function App() {
       {phase === 'ready' && (
         <>
           <ScrollProgress />
-          <Header hidden={hideHeader} />
-          <Hero />
-          <About />
-          <Statement />
-          <Projects />
-          <Skills />
+          <Header hidden={false} />
+          {/* the hero scrolls up normally; the 2nd section follows flush behind
+              it — an 18vh cap whose black dome curve leads (its transparent
+              corners show the cream body behind, same cream as the hero), with
+              the About content directly after. Nothing black above the fold at
+              rest, no blank band, no pinning. */}
+          <div className="relative">
+            <Hero />
+            {/* NO z-index here — a positioned later sibling already paints over
+                the sticky hero, and a z-index would trap About's fixed -z-10
+                backdrop inside this wrapper, painting it OVER the hero (blank
+                cream screen) */}
+            <div className="relative">
+              {/* big reference-sized dome: same curve, but the strip is cropped
+                  to 36vh (the minimum that still keeps the seam corners black)
+                  so the section content sits higher, closer under the crest */}
+              {/* bg-cream on the strip: the corners beside the arc are OPAQUE
+                  cream, never the fixed backdrop mid-flip (which reads gray) */}
+              <div aria-hidden="true" className="relative -mb-px h-[36vh] overflow-hidden bg-cream">
+                <div
+                  style={{ borderRadius: '50% 50% 0 0 / 100% 100% 0 0' }}
+                  className="absolute left-[-4%] top-0 h-[52vh] w-[108%] bg-ink"
+                />
+              </div>
+              <About />
+            </div>
+          </div>
+          {/* pinned OUR WORKS horizontal-scroll showcase — opaque black panel */}
+          <OurWorks />
+          <ExperienceSection />
           {/* footer-reveal is scoped to this wrapper: the sticky footer can
               only pin while THIS block is on screen — never earlier */}
           <div className="relative">

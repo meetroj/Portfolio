@@ -81,15 +81,17 @@ export default function About() {
 
   // ABOUT ME heading — reveal is scrubbed as it scrolls from entering to centre
   const headingRef = useRef<HTMLHeadingElement>(null)
-  // longer scroll window → the reveal plays out more slowly
+  // the heading now sits at the TOP of the section, so the reveal must run its
+  // whole course while the heading climbs the lower half of the screen — start
+  // as its top clears the bottom edge, done by the time its bottom passes 60%
   const { scrollYProgress: headingP } = useScroll({
     target: headingRef,
-    offset: ['0 0.5', '1 0.3'],
+    offset: ['0 0.95', '1 0.6'],
   })
-  // screen eases cream → black smoothly over the back half of the reveal,
-  // finishing right as the outermost pair (A,E) lands; text eases the other way
+  // the FIXED backdrop still eases cream → black over the reveal so everything
+  // AFTER About sits on black; the section itself is solid ink from the start —
+  // it arrives riding its curved black top edge, content and all
   const bg = useTransform(headingP, [0.5, 1], ['#eeece4', '#0d0d0d'])
-  const fg = useTransform(headingP, [0.5, 1], ['#0d0d0d', '#eeece4'])
 
 
   const onMove = useCallback(
@@ -129,8 +131,7 @@ export default function About() {
         id="myself"
         ref={sectionRef}
         onMouseMove={onMove}
-        style={{ color: fg }}
-        className="relative z-10 flex min-h-screen flex-col justify-center overflow-hidden px-8 pb-16 pt-24 md:px-16 md:pb-20 md:pt-24"
+        className="relative z-10 flex min-h-screen flex-col justify-start overflow-hidden bg-ink px-8 pb-16 pt-8 text-cream md:px-16 md:pb-20 md:pt-10"
       >
       {/* cursor image-trail — photos appear at the pointer and fade, BEHIND the text */}
       <div className="pointer-events-none absolute inset-0 z-0">
@@ -165,7 +166,7 @@ export default function About() {
       {/* giant ABOUT ME — each letter rises out of a mask as it scrolls in */}
       <h2
         ref={headingRef}
-        className="relative z-10 mb-6 flex flex-nowrap whitespace-nowrap font-display text-[11vw] font-medium uppercase leading-[0.85] tracking-tight md:mb-10 md:pl-80 md:text-[8.5vw]"
+        className="relative z-10 -mt-8 mb-20 flex flex-nowrap whitespace-nowrap pl-8 font-display text-[11vw] font-medium uppercase leading-[0.85] tracking-tight md:-mt-10 md:mb-28 md:pl-115 md:text-[8.5vw]"
       >
         {(() => {
           // reveal radiates from the CENTRE letter outward in pairs:
@@ -196,7 +197,7 @@ export default function About() {
         })()}
       </h2>
 
-      <div className="relative z-10 mx-auto mt-28 grid w-full max-w-7xl grid-cols-1 gap-10 md:mt-48 md:grid-cols-2 md:gap-12">
+      <div className="relative z-10 mx-auto mt-4 grid w-full max-w-7xl grid-cols-1 gap-10 md:mt-6 md:grid-cols-2 md:gap-12">
         {/* left column: Hey! (top) + bold intro (bottom) */}
         <div className="flex flex-col justify-start gap-6 md:gap-10">
           <motion.h2

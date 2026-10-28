@@ -39,26 +39,19 @@ const ROW = 57 // one label row
 const slotOf = (i: number) => HEAD + i * ROW
 const chrome = (i: number) => slotOf(i) + ROW // row i's BOTTOM edge = its media's top
 
-// ───────────────────────── the WORK title, phase one ─────────────────────────
-// The panel OPENS on the word WORK, staggered in the middle of the screen. As you
-// scroll, the letters tear apart diagonally to the four corners while the
-// Project / Industry / Link line climbs up from below — and then the first
-// project's row and video rise out of the bottom-left, all on this same pinned
-// panel. It is one continuous move, not a section handing off to another.
-const SPLIT = 46 // vh — how far the letters climb/sink
-const FAN = 16 // vw — how far they fan out sideways
-const WEIGHT = 450 // lighter than the .poster default (900)
-
-// vert: -1 climbs, +1 sinks.  fan: sideways reach, in units of FAN — the outer
-// pair throws further than the inner pair, which opens the diagonal up.
-// nudge/drop = offsets at REST; land/sink = offsets once parked in the corner.
-// The two ends are independent, so retuning one can't drag the other.
-const LETTERS = [
-  { ch: 'W', vert: -1, fan: -1.15, nudge: 0, drop: -35, land: 45, sink: 0 },
-  { ch: 'O', vert: 1, fan: -0.5, nudge: 0, drop: 80, land: 0, sink: 49 },
-  { ch: 'R', vert: -1, fan: 0.5, nudge: 0, drop: -35, land: -70, sink: 0 },
-  { ch: 'K', vert: 1, fan: 1.15, nudge: 0, drop: 80, land: -85, sink: 49 },
-]
+// ───────────────────────── OUR WORK, phase one ─────────────────────────
+// The panel opens DARK (the fixed backdrop is already black after About): a wall
+// of "OUR WORK" repeated line after line rises from below the fold, and the
+// scroll ZOOMS INTO it — the lines swell until the middle one fills the whole
+// screen, cropped mid-word like a poster too big for the page. Along the way a
+// couple of shots fade in inside camera-viewfinder brackets, and a one-line
+// caption settles under them. Then a cream sheet wipes up over the whole
+// composition and the Project / Industry / Link phase plays out on it.
+const ROWS = 7 // odd — the zoom converges on the middle line
+const ZOOM_FROM = 0.55 // wall scale at the start: several lines visible
+const ZOOM_TO = 2.2 // wall scale at the end: ONE line fills the screen
+const STRETCH = 1.25 // extra x-stretch — the extended, wider-than-tall look
+const ZOOM_END = 0.85 // fraction of the intro the zoom itself spans
 
 const easeInOut = (t: number) =>
   t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2
@@ -71,14 +64,14 @@ type Win = {
 }
 
 /**
- * Sequential timeline. The WORK letters spread over the INTRO window; then each
+ * Sequential timeline. The OUR WORK zoom owns the INTRO window; then each
  * project ENTERS as one motion — the label row climbs from the bottom of the
  * screen into its slot while its media grows underneath it, glued to the row's
  * bottom edge — then holds, then the media collapses upward and the next project
  * enters.
  */
 function buildTimeline(n: number) {
-  const INTRO = 3 // the WORK letters tearing apart + the heading climbing in
+  const INTRO = 6 // the zoom into the OUR WORK wall — the slow, cinematic beat
   const ENTER = 3
   const HOLD = 0.7
   const LAST_HOLD = 0.3 // short — the last image starts sweeping away sooner
@@ -91,12 +84,12 @@ function buildTimeline(n: number) {
   const enters: [number, number][] = []
   const closes: ([number, number] | null)[] = []
 
-  // phase one: the letters tear apart and the heading climbs in. The first
-  // project then rises DURING the tail of it, so there is no dead beat between
-  // the title and the work.
+  // phase one: the zoom. The first project only rises at its very tail — the
+  // rows are ink-on-cream, so they have to wait for the cream sheet's wipe to
+  // reach the bottom of the screen before they can be seen climbing.
   const intro = take(INTRO)
 
-  enters[0] = [intro[0] + INTRO * 0.55, intro[1] + ENTER]
+  enters[0] = [intro[0] + INTRO * 0.92, intro[0] + INTRO * 0.92 + ENTER]
   t = enters[0][1]
 
   for (let i = 0; i < n; i++) {
@@ -134,52 +127,54 @@ const TIMELINE = buildTimeline(PROJECTS.length)
 const windows = (i: number) => TIMELINE.wins[i] ?? TIMELINE.wins[0]
 const INTRO_WIN: [number, number] = [TIMELINE.introStart, TIMELINE.introEnd]
 
+// how far into the pin the dark zoom runs — App uses this to keep the fixed
+// header up during the zoom (it reads fine on black) and hide it only once the
+// heading/rows take over the top of the screen
+export const INTRO_FRACTION = TIMELINE.introEnd
+
 // pulled in from the left so the line clears the fixed MEET RØJ wordmark
 const ROW_CLS = 'grid grid-cols-12 items-center gap-4 pl-40 pr-6 md:pl-64 md:pr-10'
 const HEAD_TOP = 32 // px — where the heading line parks (matches the sticky's pt-8)
 
 /**
- * One letter of WORK, scrubbed from its staggered start out to its own corner.
- *
- * The travel is animated as plain NUMBERS (px), resolved from the measured
- * viewport — never as strings. Framer can only blend two strings that share a
- * structure, so interpolating `"49px"` → `"calc(49px + 46vh)"` silently degrades
- * to an immediate flip at the midpoint, which reads as a snap, not a move.
+ * A photograph floating over the dark zoom, framed by camera-viewfinder corner
+ * brackets. Fades/scales in over its own window, drifts slowly for parallax,
+ * and blinks out right at the end — by then the cream sheet has already wiped
+ * over it, so the cut is never seen (it just must not reappear at the unpin).
  */
-function Letter({
-  ch,
-  vert,
-  fan,
-  nudge,
-  drop,
-  land,
-  sink,
-  w,
-  h,
+function FloatShot({
+  src,
+  className,
   p,
+  from,
+  to,
+  hold,
+  out,
+  drift,
 }: {
-  ch: string
-  vert: number
-  fan: number
-  nudge: number
-  drop: number
-  land: number
-  sink: number
-  w: number
-  h: number
+  src: string
+  className: string
   p: MotionValue<number>
+  from: number
+  to: number
+  hold: number
+  out: [number, number]
+  drift: number
 }) {
-  const x = useTransform(p, INTRO_WIN, [nudge, land + (fan * FAN * w) / 100], {
-    ease: easeInOut,
-  })
-  const y = useTransform(p, INTRO_WIN, [drop, sink + (vert * SPLIT * h) / 100], {
-    ease: easeInOut,
-  })
-
+  const opacity = useTransform(p, [from, to, out[0], out[1]], [0, 1, 1, 0])
+  const scale = useTransform(p, [from, to], [0.88, 1])
+  const y = useTransform(p, [from, hold], [drift, -drift])
   return (
-    <motion.span style={{ x, y }} className="inline-block">
-      {ch}
-    </motion.span>
+    <motion.div
+      style={{ opacity, scale, y }}
+      className={`pointer-events-none absolute z-1 ${className}`}
+    >
+      <span className="absolute -left-3 -top-3 h-5 w-5 border-l-2 border-t-2 border-cream/60" />
+      <span className="absolute -right-3 -top-3 h-5 w-5 border-r-2 border-t-2 border-cream/60" />
+      <span className="absolute -bottom-3 -left-3 h-5 w-5 border-b-2 border-l-2 border-cream/60" />
+      <span className="absolute -bottom-3 -right-3 h-5 w-5 border-b-2 border-r-2 border-cream/60" />
+      <img src={src} alt="" className="h-full w-full object-cover" />
+    </motion.div>
   )
 }
 
@@ -206,10 +201,16 @@ function Row({
   const downF = useTransform(enterF, (v) => 1 - v)
   const top = useMotionTemplate`calc(${slot}px + (100vh - ${ROW + slot}px) * ${downF})`
 
-  // no opacity fade — the row is always fully black; it's simply clipped by the
-  // sticky's overflow while it's still parked below the screen
+  // parked, the row sits ON the bottom edge of the screen — during the dark
+  // zoom that leaked ink text over the black, so it stays invisible until the
+  // moment it starts climbing (the cream sheet has covered the bottom by then)
+  const opacity = useTransform(p, [enterStart - 0.008, enterStart], [0, 1])
+
   return (
-    <motion.div style={{ top, height: ROW }} className="absolute inset-x-0 z-10">
+    <motion.div
+      style={{ top, height: ROW, opacity }}
+      className="absolute inset-x-0 z-10"
+    >
       <div className={`${ROW_CLS} h-full border-t border-ink/20 text-ink`}>
         <span className="col-span-12 text-base md:col-span-5 md:text-xl">
           {project.name}
@@ -298,8 +299,8 @@ function Media({
 export default function Projects() {
   const ref = useRef<HTMLDivElement>(null)
 
-  // the letters travel in real pixels, so the vw/vh reach has to be resolved
-  // against the live viewport
+  // the zoom travels in real pixels, so the vh reach has to be resolved against
+  // the live viewport
   const [dim, setDim] = useState({ w: 1440, h: 800 })
   useEffect(() => {
     const on = () => setDim({ w: window.innerWidth, h: window.innerHeight })
@@ -312,16 +313,51 @@ export default function Projects() {
     target: ref,
     offset: ['start start', 'end end'],
   })
-  // The letters follow a SPRING chasing the scroll rather than the scroll itself,
-  // so a flick of the wheel doesn't snap them — they glide after it and settle.
+  // The zoom follows a SPRING chasing the scroll rather than the scroll itself,
+  // so a flick of the wheel doesn't snap it — it glides after it and settles.
   // Kept stiff: a soft spring lags a fast scroll then catches up in a rush, which
   // is the very snap we're avoiding. The rows and videos stay on the RAW scroll,
   // since their geometry has to line up to the pixel.
-  const pLetters = useSpring(p, { stiffness: 140, damping: 32, mass: 0.4 })
+  const pGlide = useSpring(p, { stiffness: 140, damping: 32, mass: 0.4 })
 
-  // the heading line climbs up from the bottom WHILE the letters tear apart, and
+  // positions within the intro window, as overall progress values
+  const [i0, i1] = INTRO_WIN
+  const at = (f: number) => i0 + (i1 - i0) * f
+
+  // ── the wall of type ──
+  // rises from below the fold first, then the zoom carries it in. Origin is the
+  // LEFT edge at the wall's vertical centre, so the middle line swells in place
+  // and the text crops off the right edge as it grows — never off the left.
+  const stackS = useTransform(pGlide, [at(0), at(ZOOM_END)], [ZOOM_FROM, ZOOM_TO], {
+    ease: easeInOut,
+  })
+  const stackSX = useTransform(stackS, (v) => v * STRETCH)
+  // The wall stays LOW for the whole zoom: it opens with only the top lines
+  // peeking into the bottom half of the screen (the black top half is where the
+  // shots land), and it only finishes centring — the ONE line filling the
+  // screen — right as the zoom ends, when the third shot is arriving.
+  const stackY = useTransform(pGlide, [at(0), at(ZOOM_END)], [dim.h * 0.62, 0], {
+    ease: easeInOut,
+  })
+  // parked behind the cream sheet after the wipe — blink it out so the unpin
+  // retraction reveals the NEXT section behind the panel, not this wall again
+  const stackOpacity = useTransform(p, [at(0.97), at(1)], [1, 0])
+
+  // the caption under the shots — settles in late, covered by the wipe
+  const tagOpacity = useTransform(p, [at(0.55), at(0.66), at(0.97), at(1)], [0, 1, 1, 0])
+  const tagY = useTransform(p, [at(0.55), at(0.66)], [28, 0])
+
+  // ── the cream sheet ──
+  // the sheet the rows/videos phase is printed on. It WIPES UP over the dark
+  // composition at the end of the intro, then sits still for the whole rows
+  // phase; at the unpin its height shrinks so the next section shows through.
+  const sheetY = useTransform(p, [at(0.82), at(0.97)], [dim.h, 0], {
+    ease: easeInOut,
+  })
+
+  // the heading line climbs up from the bottom WHILE the sheet wipes up, and
   // parks where the rows stack down from
-  const headY = useTransform(pLetters, INTRO_WIN, [dim.h - HEAD_TOP, 0], {
+  const headY = useTransform(pGlide, [at(0.84), at(0.99)], [dim.h - HEAD_TOP, 0], {
     ease: easeInOut,
   })
   // The UNPIN scroll: 0 exactly when the panel lets go (container bottom hits the
@@ -343,34 +379,83 @@ export default function Projects() {
   const creamHeight = useMotionTemplate`calc(${lastTop}px + (100vh - ${lastTop}px) * ${lastClose})`
 
   return (
-    // no bg on the section — the cream lives on the retracting panel below, so the
-    // next section can show through as it pulls back
+    // no bg on the section — the dark phase rides the fixed black backdrop that
+    // About flipped on, and the cream lives on the wiping sheet, so the next
+    // section can show through as the sheet pulls back at the end
     <section id="work" className="relative z-10 text-ink">
-      <div ref={ref} className="relative h-[340vh]">
+      <div ref={ref} className="relative h-[480vh]">
         <div className="sticky top-0 h-screen overflow-hidden pt-8">
-          {/* the cream sheet the whole panel is printed on — retracts upward at the end */}
+          {/* PHASE ONE — the OUR WORK wall, zooming in line after line */}
           <motion.div
-            style={{ height: creamHeight }}
-            className="absolute inset-x-0 top-0 z-0 bg-cream"
+            style={{
+              y: stackY,
+              scaleX: stackSX,
+              scaleY: stackS,
+              opacity: stackOpacity,
+              transformOrigin: '0% 50%',
+            }}
+            className="pointer-events-none absolute inset-0 z-0 flex select-none flex-col justify-center pl-[3vw]"
+          >
+            {Array.from({ length: ROWS }).map((_, i) => (
+              <span
+                key={i}
+                className="poster whitespace-nowrap text-[26vw] leading-[0.82] tracking-[0.01em] text-cream"
+              >
+                OUR WORK
+              </span>
+            ))}
+          </motion.div>
+
+          {/* the shots floating in over the black top half, one after another —
+              the wall reaches its single-line state as the THIRD one arrives */}
+          <FloatShot
+            src="/1.jpeg"
+            p={p}
+            from={at(0.18)}
+            to={at(0.32)}
+            hold={at(0.9)}
+            out={[at(0.97), at(1)]}
+            drift={44}
+            className="left-[8%] top-[9%] aspect-3/2 w-[52vw] max-w-115 md:left-[28%]"
+          />
+          <FloatShot
+            src="/2.jpeg"
+            p={p}
+            from={at(0.42)}
+            to={at(0.56)}
+            hold={at(0.9)}
+            out={[at(0.97), at(1)]}
+            drift={-36}
+            className="right-[8%] top-[55%] aspect-square w-[36vw] max-w-72 md:right-[16%] md:top-[50%]"
+          />
+          <FloatShot
+            src="/showreel-tux.jpeg"
+            p={p}
+            from={at(0.62)}
+            to={at(0.78)}
+            hold={at(0.9)}
+            out={[at(0.97), at(1)]}
+            drift={30}
+            className="right-[-4%] top-[6%] aspect-3/4 w-[34vw] max-w-80"
           />
 
-          {/* PHASE ONE — the word WORK, tearing apart to the corners. z-5 keeps it
-              under the rows and the videos, so the work lands ON TOP of the title
-              rather than fighting it. It never fades: it just parks and scrolls
-              off with the panel. */}
-          <motion.h2
-            style={{
-              fontVariationSettings: `'wdth' 125, 'wght' ${WEIGHT}`,
-              fontWeight: WEIGHT,
-            }}
-            className="poster pointer-events-none absolute inset-0 z-5 flex select-none items-center justify-center whitespace-nowrap text-[20vw] leading-none tracking-[0.01em]"
+          {/* the caption — quiet, grey, centred low like a photo credit */}
+          <motion.p
+            style={{ opacity: tagOpacity, y: tagY }}
+            className="pointer-events-none absolute inset-x-0 bottom-[12%] z-2 mx-auto max-w-xl px-6 text-center font-sans text-base text-cream/70 md:text-xl"
           >
-            {LETTERS.map((l) => (
-              <Letter key={l.ch} {...l} w={dim.w} h={dim.h} p={pLetters} />
-            ))}
-          </motion.h2>
+            A selection of client work — taken from an empty folder to a live,
+            working product.
+          </motion.p>
 
-          {/* the heading, climbing in from below as the letters spread */}
+          {/* the cream sheet the rows phase is printed on — wipes up over the dark
+              composition, then retracts upward at the very end */}
+          <motion.div
+            style={{ height: creamHeight, y: sheetY }}
+            className="absolute inset-x-0 top-0 z-3 bg-cream"
+          />
+
+          {/* the heading, climbing in from below as the sheet wipes up */}
           <motion.div
             style={{ y: headY }}
             className={`${ROW_CLS} absolute inset-x-0 top-8 z-10 text-base text-ink md:text-xl`}

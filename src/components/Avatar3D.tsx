@@ -3,7 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { useGLTF, useAnimations, Environment } from '@react-three/drei'
 import type { Group } from 'three'
 
-const MODEL = '/model.glb'
+const MODEL = '/3d/2nd.glb'
 
 function AvatarModel() {
   const group = useRef<Group>(null)

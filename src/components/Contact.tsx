@@ -35,7 +35,7 @@ export default function Contact() {
       className="relative z-10 flex flex-col justify-start overflow-hidden bg-cream pb-2 text-ink"
     >
       {/* ── top row: socials · write-to ── */}
-      <div className="grid grid-cols-1 gap-12 px-6 pt-24 md:grid-cols-2 md:px-10 md:pt-28">
+      <div className="grid grid-cols-1 gap-12 px-6 pt-64 md:grid-cols-2 md:px-10 md:pt-72">
         {/* socials */}
         <motion.div
           custom={0}
@@ -97,7 +97,7 @@ export default function Contact() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none mt-14 flex items-baseline justify-center leading-none md:mt-20"
+        className="pointer-events-none mt-14 flex items-baseline justify-center leading-none md:mt-14"
       >
         <span className="font-display text-[19vw] font-black lowercase tracking-tight">
           let&rsquo;s
