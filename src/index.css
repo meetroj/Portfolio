@@ -121,7 +121,7 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Full-width frosted header with a centered, balanced navigation grid. */
+/* Full-width dark header with a centered, balanced navigation grid. */
 .site-header {
   position: fixed;
   inset: 0 0 auto;
@@ -141,9 +141,7 @@ html.lenis body {
 .header-shape {
   position: absolute;
   inset: 0;
-  background: rgb(5 5 5 / 80%);
-  backdrop-filter: blur(28px) saturate(80%) brightness(45%);
-  -webkit-backdrop-filter: blur(28px) saturate(80%) brightness(45%);
+  background: #050505;
   clip-path: url(#header-glass-wide);
   pointer-events: auto;
 }
@@ -248,8 +246,6 @@ html.lenis body {
 .wordmark-initials .brand-logo { width: 68px; height: 44px; }
 .header-wordmark .wordmark-name { font-family: var(--font-poster); font-variation-settings: 'wdth' 110, 'wght' 800; font-size: 29px; font-weight: 800; letter-spacing: -.04em; }
 .wordmark-name { opacity: 0; transform: translateY(10px) scaleX(.85); }
-.footer-brand { display: block; width: min(70vw, 700px); height: clamp(160px, 31vw, 420px); margin: 28px auto 36px; }
-.footer-brand:focus-visible { outline: 2px solid var(--color-cream); outline-offset: 8px; }
 .shows-name .header-navigation { grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr); width: min(740px, 94%); }
 .shows-name .header-wordmark { width: 230px; }
 .shows-name .wordmark-initials { opacity: 0; transform: translateY(-10px); }
@@ -395,3 +391,8 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   .experience-loader.is-leaving { animation: none; opacity: 0; }
 }
+
+/* Signature footage sits behind the name and holds its final frame. */
+.signature-footer { isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(220px, 30vw, 520px); padding-top: 32px; }
+.footer-signature-layer { position: absolute; inset: 0; z-index: 0; opacity: .38; mix-blend-mode: screen; pointer-events: none; }
+.footer-signature-layer video { display: block; width: auto; max-width: 100%; height: 100%; margin-inline: auto; object-fit: contain; mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
