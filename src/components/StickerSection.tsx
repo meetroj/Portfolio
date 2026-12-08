@@ -122,9 +122,7 @@ function StickerTile({ sticker, index }: { sticker: typeof STICKERS[number]; ind
           <img src={asset(sticker.image)} alt={sticker.label} loading="lazy" draggable={false} />
         </motion.button>
       </div>
-      {placed ? (
-        <button type="button" className="sticker-reset" onClick={reset} aria-label={`Reset ${sticker.label} sticker`}>Play again &#8599;</button>
-      ) : <span className="sticker-instruction" aria-hidden="true">Drag & drop <span>&#8599;</span></span>}
+      {!placed && <span className="sticker-instruction" aria-hidden="true">Drag & drop <span>&#8599;</span></span>}
       <span className="sticker-tile-number" aria-hidden="true">0{index + 1}</span>
       <span className="sticker-status" role="status">{placed ? `${sticker.label} sticker placed. Animation revealed.` : ''}</span>
     </div>
