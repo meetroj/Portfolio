@@ -2,7 +2,7 @@
    axis lets us set wdth:125 / wght:900 for the poster face — a wide, geometric
    black, the free stand-in for Monument Extended Black. Anton is condensed and
    was pulling the wordmark the wrong way. */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Caveat:wght@500;600;700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,100..900&family=Caveat:wght@500;600;700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -119,4 +119,279 @@ html.lenis body {
 }
 .lenis.lenis-stopped {
   overflow: hidden;
+}
+
+/* Full-width frosted header with a centered, balanced navigation grid. */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  color: #f4f4f1;
+}
+.header-shell {
+  position: relative;
+  width: 100%;
+  height: 76px;
+  transition: width 550ms cubic-bezier(.22, 1, .36, 1), height 550ms cubic-bezier(.22, 1, .36, 1);
+}
+.header-clip-definitions { position: absolute; pointer-events: none; }
+.header-shape {
+  position: absolute;
+  inset: 0;
+  background: rgb(5 5 5 / 80%);
+  backdrop-filter: blur(28px) saturate(80%) brightness(45%);
+  -webkit-backdrop-filter: blur(28px) saturate(80%) brightness(45%);
+  clip-path: url(#header-glass-wide);
+  pointer-events: auto;
+}
+.header-navigation {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1fr);
+  align-items: center;
+  width: min(620px, 88%);
+  height: 70px;
+  margin-inline: auto;
+  transition: grid-template-columns 450ms cubic-bezier(.22, 1, .36, 1), width 450ms cubic-bezier(.22, 1, .36, 1), opacity 180ms, visibility 180ms;
+}
+.header-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+.header-links a {
+  position: relative;
+  justify-self: center;
+  pointer-events: auto;
+  padding: 12px 8px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -.045em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 180ms;
+}
+.header-links a::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms cubic-bezier(.22, 1, .36, 1);
+}
+.header-links a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.header-letter-roll {
+  position: relative;
+  display: block;
+  transition: transform 350ms cubic-bezier(.22, 1, .36, 1);
+  transition-delay: var(--hover-delay);
+}
+.header-letter-roll > span { display: block; }
+.header-letter-copy { position: absolute; top: 100%; left: 0; }
+.header-links a:is(:hover, :focus-visible) .header-letter-roll { transform: translateY(-100%); }
+/* On expansion, reveal the initials, then alternate outward from the center. */
+@keyframes header-drop-in {
+  from { opacity: 0; transform: translateY(-24px); clip-path: inset(0 0 100% 0); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(0 0 0 0); }
+}
+.site-header:not(.is-collapsed) .header-wordmark {
+  animation: header-drop-in 360ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.header-link-letters { display: inline-flex; }
+.header-letter-mask { display: inline-block; overflow: hidden; padding-block: .12em; }
+.header-letter { display: block; overflow: hidden; }
+@keyframes header-letter-drop {
+  from { transform: translateY(-115%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.site-header:not(.is-collapsed) .header-letter {
+  animation: header-letter-drop 400ms cubic-bezier(.22, 1, .36, 1) backwards;
+  animation-delay: calc(var(--link-delay, 320ms) + var(--letter-index) * 35ms);
+}
+.header-links-left a:nth-child(2) { --link-delay: 320ms; }
+.header-links-right a:nth-child(1) { --link-delay: 430ms; }
+.header-links-left a:nth-child(1) { --link-delay: 540ms; }
+.header-links-right a:nth-child(2) { --link-delay: 650ms; }
+.header-wordmark {
+  position: relative;
+  justify-self: center;
+  width: 88px;
+  height: 68px;
+  pointer-events: auto;
+  text-decoration: none;
+  transition: width 450ms cubic-bezier(.22, 1, .36, 1);
+}
+.header-wordmark span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  font-size: 56px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -2px;
+  white-space: nowrap;
+  transition: opacity 220ms, transform 450ms cubic-bezier(.22, 1, .36, 1);
+}
+.brand-logo { display: block; width: 100%; height: 100%; }
+.wordmark-initials .brand-logo { width: 68px; height: 44px; }
+.header-wordmark .wordmark-name { font-family: var(--font-poster); font-variation-settings: 'wdth' 110, 'wght' 800; font-size: 29px; font-weight: 800; letter-spacing: -.04em; }
+.wordmark-name { opacity: 0; transform: translateY(10px) scaleX(.85); }
+.footer-brand { display: block; width: min(70vw, 700px); height: clamp(160px, 31vw, 420px); margin: 28px auto 36px; }
+.footer-brand:focus-visible { outline: 2px solid var(--color-cream); outline-offset: 8px; }
+.shows-name .header-navigation { grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr); width: min(740px, 94%); }
+.shows-name .header-wordmark { width: 230px; }
+.shows-name .wordmark-initials { opacity: 0; transform: translateY(-10px); }
+.shows-name .wordmark-name { opacity: 1; transform: translateY(0) scaleX(1); }
+.header-menu-toggle {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 52px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms, visibility 200ms;
+}
+.header-menu-toggle span { width: 28px; height: 1.5px; background: currentColor; transition: transform 250ms, opacity 250ms; }
+.header-menu-toggle span:nth-child(2) { width: 36px; }
+.is-collapsed .header-shell { width: min(420px, 100%); height: 52px; }
+.is-collapsed .header-shape {
+  clip-path: url(#header-glass-compact);
+}
+.is-collapsed .header-navigation { opacity: 0; visibility: hidden; }
+.is-collapsed .header-navigation a { pointer-events: none; }
+.is-collapsed .header-menu-toggle { opacity: 1; visibility: visible; }
+.site-header a:focus-visible, .header-menu-toggle:focus-visible { outline: 2px solid #f4f4f1; outline-offset: 3px; border-radius: 2px; }
+@media (max-width: 767px) {
+  .header-shell { height: 72px; }
+  .header-navigation { display: flex; justify-content: center; width: 100%; height: 66px; }
+  .shows-name .header-navigation { width: 100%; }
+  .header-wordmark { width: 70px; height: 64px; }
+  .header-wordmark span { font-size: 48px; letter-spacing: -2px; }
+  .wordmark-initials .brand-logo { width: 56px; height: 36px; }
+  .header-wordmark .wordmark-name { font-size: 25px; }
+  .shows-name .header-wordmark { width: 180px; }
+  .header-links { display: none; }
+  .header-menu-toggle { left: auto; right: 22px; top: 12px; transform: none; width: 36px; opacity: 1; visibility: visible; }
+  .header-menu-toggle span { width: 20px; }
+  .header-menu-toggle span:nth-child(2) { width: 26px; }
+  .is-collapsed .header-menu-toggle { top: 5px; left: 50%; right: auto; transform: translateX(-50%); }
+  .is-open .header-shell { width: 100%; height: 320px; }
+  .is-open .header-navigation { height: 280px; flex-wrap: wrap; gap: 12px; padding: 14px 60px 30px; }
+  .is-open .header-wordmark { order: -1; width: 100%; }
+  .is-open .header-links { display: grid; flex: 0 0 100%; }
+  .is-open .header-menu-toggle { right: 24px; }
+  .is-open .header-menu-toggle span:first-child { transform: translateY(6.5px) rotate(45deg); }
+  .is-open .header-menu-toggle span:nth-child(2) { opacity: 0; }
+  .is-open .header-menu-toggle span:last-child { transform: translateY(-6.5px) rotate(-45deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header *, .site-header *::before { transition: none !important; animation: none !important; }
+}
+
+/* Keep the dark sections lighter than the near-black glass navigation. */
+#myself, #experience { background-color: #111111; }
+
+/* Typographic intro, followed by a curved black curtain and hero reveal. */
+.experience-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  isolation: isolate;
+}
+.experience-loader-paper { position: absolute; inset: 0; background: #eeeee4; }
+.experience-loader-curtain {
+  position: absolute;
+  top: 0;
+  left: -10%;
+  width: 120%;
+  height: 140vh;
+  background: #050505;
+  border-radius: 50% 50% 50% 50% / 12% 12% 12% 12%;
+  will-change: transform;
+}
+.experience-loader-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: #fff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+}
+.experience-loader-title-mask { overflow: hidden; padding-inline: .06em; }
+.experience-loader-title-mask h1 {
+  margin: 0;
+  font-family: 'Archivo', sans-serif;
+  font-variation-settings: 'wdth' 90, 'wght' 800;
+  font-size: clamp(92px, 12vw, 230px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.055em;
+}
+.experience-loader-subtitle-mask {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  min-height: 1.5em;
+  margin-top: 20px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: clamp(30px, 3.6vw, 68px);
+  line-height: 1.45;
+}
+.experience-loader-subtitle-mask span { display: block; text-align: center; }
+.experience-loader-progress {
+  position: absolute;
+  inset-inline: 0;
+  bottom: max(32px, env(safe-area-inset-bottom));
+  color: #fff;
+  mix-blend-mode: difference;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .experience-loader-subtitle-mask { margin-top: 12px; }
+}
+
+/* Keep the final curtain motion on the compositor while the hero initializes. */
+@keyframes loader-clear {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -160vh, 0); }
+}
+.experience-loader.is-leaving {
+  animation: loader-clear 950ms cubic-bezier(.76, 0, .24, 1) forwards;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .experience-loader.is-leaving { animation: none; opacity: 0; }
 }

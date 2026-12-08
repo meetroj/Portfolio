@@ -1,0 +1,94 @@
+.about-statement {
+  position: relative;
+  z-index: 10;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: clamp(80px, 6vw, 120px) 2.6vw 40px;
+  background: #111111;
+  color: #eeece4;
+  scroll-margin-top: 60px;
+}
+
+.about-statement-heading {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: var(--font-poster);
+  font-variation-settings: 'wdth' 100, 'wght' 900;
+  font-size: clamp(64px, 14vw, 290px);
+  font-weight: 900;
+  line-height: .83;
+  letter-spacing: -.065em;
+  text-transform: uppercase;
+}
+
+.about-statement-heading > span { display: block; white-space: nowrap; }
+
+.about-thread {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--thread-color, #ff4b20);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.about-thread path, .about-thread circle {
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+
+.about-statement-footer {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  margin-top: clamp(55px, 5vw, 100px);
+  font-family: var(--font-mono);
+}
+
+.about-statement-footer > p {
+  max-width: 590px;
+  font-size: clamp(13px, 1.1vw, 20px);
+  line-height: 1.6;
+}
+
+.about-thread-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding-block: 8px;
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.about-thread-link svg { flex-shrink: 0; color: #ff4b20; transition: transform 250ms ease; }
+.about-thread-link:hover svg { transform: translateY(4px); }
+.about-thread-link:focus-visible { outline: 1px solid #ff4b20; outline-offset: 6px; }
+
+@media (max-width: 640px) {
+  .about-statement { min-height: 80svh; padding: 80px 20px 40px; }
+  .about-statement-heading { font-size: 13.5vw; line-height: .92; }
+  .about-statement-footer { flex-direction: column; align-items: flex-start; gap: 32px; margin-top: 70px; }
+  .about-statement-footer > p { max-width: 330px; }
+  .about-thread-link { font-size: 9px; gap: 12px; }
+  .about-thread path, .about-thread circle { stroke-width: 1.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-thread-link svg { transition: none; }
+  .about-thread-link:hover svg { transform: none; }
+}

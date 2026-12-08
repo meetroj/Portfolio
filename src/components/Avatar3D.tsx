@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { useGLTF, useAnimations, Environment } from '@react-three/drei'
 import type { Group } from 'three'
@@ -35,9 +35,26 @@ function AvatarModel() {
 
 /** The animated 3D avatar in a transparent canvas. */
 export default function Avatar3D({ className = '' }: { className?: string }) {
+  const container = useRef<HTMLDivElement>(null)
+  const [activated, setActivated] = useState(false)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const element = container.current
+    if (!element) return
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting)
+      if (entry.isIntersecting) setActivated(true)
+    }, { rootMargin: '200px' })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div className={className}>
-      <Canvas
+    <div className={className} ref={container}>
+      {activated && <Canvas
+        frameloop={visible ? 'always' : 'never'}
+        dpr={[1, 1.5]}
         camera={{ position: [0, 0.05, 2.6], fov: 32 }}
         gl={{ antialias: true, alpha: true }}
         style={{ background: 'transparent' }}
@@ -48,9 +65,8 @@ export default function Avatar3D({ className = '' }: { className?: string }) {
           <AvatarModel />
           <Environment preset="city" />
         </Suspense>
-      </Canvas>
+      </Canvas>}
     </div>
   )
 }
 
-useGLTF.preload(MODEL)

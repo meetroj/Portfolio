@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
   motion,
-  AnimatePresence,
   animate,
   useMotionValue,
   useScroll,
@@ -9,60 +8,13 @@ import {
   type MotionValue,
 } from 'framer-motion'
 import GalleryLoader from './components/GalleryLoader'
+import Navbar from './components/Navbar'
 import About from './components/About'
 import OurWorks from './components/OurWorks'
 import ExperienceSection from './components/ExperienceSection'
+import StickerSection from './components/StickerSection'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
-
-// each entry points at the id of the section it scrolls to
-const nav = [
-  { label: 'ABOUT ME', href: '#myself' },
-  { label: 'SKILLS', href: '#experience' },
-  { label: 'CONNECT', href: '#contact' },
-]
-
-/** A centred nav link with a per-letter roll-up on hover; blurs in on load. */
-function NavItem({
-  label,
-  href,
-  index,
-}: {
-  label: string
-  href: string
-  index: number
-}) {
-  return (
-    <motion.a
-      href={href}
-      initial={{ opacity: 0, y: -8, filter: 'blur(6px)' }}
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      transition={{ delay: 0.25 + index * 0.08, duration: 0.5, ease: 'easeOut' }}
-      className="group relative inline-flex items-center font-mono text-[11px] tracking-[0.15em] text-white md:text-sm"
-    >
-      <span className="mr-1.5">[</span>
-      <span className="inline-flex">
-        {label.split('').map((ch, i) => (
-          <span key={i} className="relative inline-block overflow-hidden align-top">
-            <span
-              className="block transition-transform duration-300 ease-out group-hover:-translate-y-full"
-              style={{ transitionDelay: `${(label.length - 1 - i) * 30}ms` }}
-            >
-              {ch === ' ' ? ' ' : ch}
-            </span>
-            <span
-              className="absolute inset-0 block translate-y-full transition-transform duration-300 ease-out group-hover:translate-y-0"
-              style={{ transitionDelay: `${(label.length - 1 - i) * 30}ms` }}
-            >
-              {ch === ' ' ? ' ' : ch}
-            </span>
-          </span>
-        ))}
-      </span>
-      <span className="ml-1.5">]</span>
-    </motion.a>
-  )
-}
 
 /** A word whose letters drop out of a mask on load, radiating from the centre. */
 function AutoRevealWord({
@@ -141,129 +93,6 @@ function ScrollProgress() {
       style={{ scaleX: scrollYProgress }}
       className="fixed left-0 top-0 z-80 h-1 w-full origin-left bg-ink"
     />
-  )
-}
-
-/**
- * Fixed top bar, sticks over every section. `mix-blend-difference` inverts it
- * against whatever is behind, so it stays legible on both cream and black.
- */
-function Header({ hidden }: { hidden: boolean }) {
-  const [open, setOpen] = useState(false)
-
-  // lock body scroll while the mobile menu is open
-  useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [open])
-
-  return (
-    <>
-      {/* ── mobile menu overlay ── */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-60 flex flex-col items-center justify-center gap-8 bg-ink md:hidden"
-          >
-            {nav.map(({ label, href }, i) => (
-              <motion.a
-                key={label}
-                href={href}
-                onClick={() => setOpen(false)}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.08 + i * 0.06, duration: 0.35 }}
-                className="font-display text-3xl font-black uppercase tracking-tight text-cream"
-              >
-                {label}
-              </motion.a>
-            ))}
-            <motion.a
-              href="#contact"
-              onClick={() => setOpen(false)}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.08 + nav.length * 0.06, duration: 0.35 }}
-              className="mt-4 border-b border-cream/40 pb-1 font-mono text-sm tracking-[0.15em] text-cream"
-            >
-              CONTACT ME ↗
-            </motion.a>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── hamburger / close (mobile only) — above the overlay ── */}
-      <button
-        onClick={() => setOpen((v) => !v)}
-        aria-label={open ? 'Close menu' : 'Open menu'}
-        className={`fixed right-6 top-7 z-70 flex h-8 w-8 flex-col items-center justify-center gap-1.5 md:hidden ${
-          hidden && !open ? 'pointer-events-none opacity-0' : ''
-        }`}
-      >
-        <span
-          className={`block h-0.5 w-6 transition-all duration-300 ${
-            open ? 'translate-y-2 rotate-45 bg-cream' : 'bg-ink'
-          }`}
-        />
-        <span
-          className={`block h-0.5 w-6 transition-all duration-300 ${
-            open ? 'opacity-0' : 'bg-ink'
-          }`}
-        />
-        <span
-          className={`block h-0.5 w-6 transition-all duration-300 ${
-            open ? '-translate-y-2 -rotate-45 bg-cream' : 'bg-ink'
-          }`}
-        />
-      </button>
-
-      <motion.header
-        animate={{ opacity: hidden ? 0 : 1, y: hidden ? -24 : 0 }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
-        className={`fixed inset-x-6 top-6 z-50 flex items-start justify-between mix-blend-difference md:inset-x-10 md:top-8 ${
-          hidden ? 'pointer-events-none' : ''
-        }`}
-      >
-      <a
-        href="#"
-        className="font-display text-lg font-black uppercase leading-[0.85] tracking-tight text-white md:text-2xl"
-      >
-        Meet
-        <br />
-        RØJ
-      </a>
-
-      <nav className="absolute left-1/2 hidden -translate-x-1/2 gap-6 md:flex lg:gap-12">
-        {nav.map((l, i) => (
-          <NavItem key={l.label} label={l.label} href={l.href} index={i} />
-        ))}
-      </nav>
-
-      <motion.a
-        href="#contact"
-        initial={{ opacity: 0, filter: 'blur(6px)' }}
-        animate={{ opacity: 1, filter: 'blur(0px)' }}
-        transition={{ delay: 0.6, duration: 0.5 }}
-        className="group relative hidden items-center gap-2 overflow-hidden pb-1 font-mono text-[11px] tracking-[0.15em] text-white md:inline-flex md:text-sm"
-      >
-        CONTACT&nbsp;ME
-        {/* arrow starts diagonal (↗) and rotates to horizontal (→) on hover */}
-        <span className="inline-block transition-transform duration-300 ease-out group-hover:rotate-45">
-          ↗
-        </span>
-        {/* base underline — dim so the bright shine reads against it */}
-        <span className="pointer-events-none absolute bottom-0 left-0 h-px w-full bg-white/35" />
-        {/* shine travels ALONG the line, left → right, on hover */}
-        <span className="pointer-events-none absolute bottom-0 left-0 h-px w-1/2 -translate-x-full bg-linear-to-r from-transparent via-white to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[200%]" />
-      </motion.a>
-      </motion.header>
-    </>
   )
 }
 
@@ -357,7 +186,7 @@ function Hero() {
     // a plain screen that scrolls up and away normally; the next section's
     // curved black cap follows directly beneath it in the flow, so the curve
     // replaces the straight boundary line as it enters from the bottom
-    <div className="relative h-screen bg-cream text-ink">
+    <div id="home" className="relative h-screen bg-cream text-ink">
       <div className="relative h-full overflow-hidden">
         <motion.div
           initial={{ y: '-100%' }}
@@ -444,56 +273,44 @@ function Hero() {
 
 function App() {
   // cover → ready (hero mounts + animates in)
-  const [phase, setPhase] = useState<'cover' | 'ready'>('cover')
+  const [phase, setPhase] = useState<'cover' | 'revealing' | 'ready'>('cover')
+  const [sectionsReady, setSectionsReady] = useState(false)
+
+  useEffect(() => {
+    if (phase !== 'ready') return
+    // Give the cleared overlay a paint before initializing scroll pins below.
+    const timer = window.setTimeout(() => setSectionsReady(true), 180)
+    return () => window.clearTimeout(timer)
+  }, [phase])
 
   return (
     <main className="relative">
-      <AnimatePresence>
-        {phase === 'cover' && (
-          <GalleryLoader key="loading" onComplete={() => setPhase('ready')} />
-        )}
-      </AnimatePresence>
+      {phase !== 'ready' && (
+        <GalleryLoader
+          onReveal={() => setPhase('revealing')}
+          onComplete={() => setPhase('ready')}
+        />
+      )}
 
       {/* mount the hero fresh once the intro is done, so its entrance + scroll
           animations play when it's actually visible */}
-      {phase === 'ready' && (
+      {phase !== 'cover' && (
         <>
           <ScrollProgress />
-          <Header hidden={false} />
-          {/* the hero scrolls up normally; the 2nd section follows flush behind
-              it — an 18vh cap whose black dome curve leads (its transparent
-              corners show the cream body behind, same cream as the hero), with
-              the About content directly after. Nothing black above the fold at
-              rest, no blank band, no pinning. */}
+          <Navbar />
           <div className="relative">
             <Hero />
-            {/* NO z-index here — a positioned later sibling already paints over
-                the sticky hero, and a z-index would trap About's fixed -z-10
-                backdrop inside this wrapper, painting it OVER the hero (blank
-                cream screen) */}
-            <div className="relative">
-              {/* big reference-sized dome: same curve, but the strip is cropped
-                  to 36vh (the minimum that still keeps the seam corners black)
-                  so the section content sits higher, closer under the crest */}
-              {/* bg-cream on the strip: the corners beside the arc are OPAQUE
-                  cream, never the fixed backdrop mid-flip (which reads gray) */}
-              <div aria-hidden="true" className="relative -mb-px h-[36vh] overflow-hidden bg-cream">
-                <div
-                  style={{ borderRadius: '50% 50% 0 0 / 100% 100% 0 0' }}
-                  className="absolute left-[-4%] top-0 h-[52vh] w-[108%] bg-ink"
-                />
-              </div>
-              <About />
-            </div>
+            {sectionsReady && <About />}
           </div>
           {/* pinned OUR WORKS horizontal-scroll showcase — opaque black panel */}
-          <OurWorks />
-          <ExperienceSection />
+          {sectionsReady && <OurWorks />}
+          {sectionsReady && <StickerSection />}
+          {sectionsReady && <ExperienceSection />}
           {/* footer-reveal is scoped to this wrapper: the sticky footer can
               only pin while THIS block is on screen — never earlier */}
           <div className="relative">
-            <Contact />
-            <Footer />
+            {sectionsReady && <Contact />}
+            {sectionsReady && <Footer />}
           </div>
         </>
       )}

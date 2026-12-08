@@ -1,0 +1,44 @@
+.sticker-section { position: relative; z-index: 10; background: #050505; color: #eeece4; }
+.sticker-section-header { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 64px 3vw 40px; }
+.sticker-section-header h2 { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 40px); font-weight: 700; letter-spacing: -.05em; }
+.sticker-section-header p { font-family: var(--font-mono); font-size: 11px; color: #999; }
+.sticker-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sticker-tile { position: relative; aspect-ratio: 1; overflow: hidden; isolation: isolate; border-top: 1px dashed #ffffff30; border-right: 1px dashed #ffffff30; }
+.sticker-tile:nth-child(3n) { border-right: 0; }
+.sticker-tile:nth-last-child(-n+3) { border-bottom: 1px dashed #ffffff30; }
+.sticker-target { position: absolute; top: 6%; right: 6%; width: 48%; height: 31%; display: grid; place-items: center; transform: rotate(7deg); transition: opacity 200ms, filter 200ms; }
+.sticker-target-shape { position: absolute; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sticker-target span { position: relative; color: #4a4a4a; font-family: var(--font-display); font-size: clamp(16px, 2.2vw, 38px); font-weight: 900; line-height: .95; text-transform: uppercase; text-align: center; }
+.is-over-target .sticker-target { filter: brightness(2.5); }
+.sticker-entrance { position: absolute; left: 17%; top: 49%; width: 58%; height: 36%; z-index: 3; }
+.draggable-sticker { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.draggable-sticker img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 8px 8px #0005); }
+.draggable-sticker:focus-visible { outline: 2px dashed #ff4b20; outline-offset: 8px; border-radius: 8px; }
+.sticker-instruction { position: absolute; bottom: 7%; right: 7%; display: flex; gap: 18px; align-items: center; font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: #777; pointer-events: none; }
+.sticker-instruction > span { font-size: 20px; }
+.sticker-tile-number { position: absolute; left: 5%; top: 5%; color: #555; font-family: var(--font-mono); font-size: 10px; }
+.sticker-reveal { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; background: #eeece4; animation: sticker-reveal 350ms ease both; }
+.is-placed .sticker-target { opacity: 0; }
+.is-placed .draggable-sticker { cursor: grab; }
+.is-placed .sticker-tile-number { z-index: 2; color: #555; }
+.sticker-reset { position: absolute; z-index: 4; bottom: 5%; right: 5%; border: 1px solid #2224; background: #eeece4e6; padding: 9px 12px; color: #111; font-family: var(--font-mono); font-size: 10px; cursor: pointer; }
+.sticker-reset:focus-visible { outline: 2px solid #ff4b20; outline-offset: 4px; }
+.sticker-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes sticker-reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 800px) {
+  .sticker-section-header { align-items: flex-start; flex-direction: column; gap: 14px; padding: 48px 24px 32px; }
+  .sticker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sticker-tile:nth-child(3n) { border-right: 1px dashed #ffffff30; }
+  .sticker-tile:nth-child(2n) { border-right: 0; }
+  .sticker-tile:nth-last-child(-n+3) { border-bottom: 0; }
+  .sticker-tile:nth-last-child(-n+2) { border-bottom: 1px dashed #ffffff30; }
+  .sticker-target span { font-size: clamp(16px, 3.4vw, 28px); }
+}
+@media (max-width: 480px) {
+  .sticker-grid { grid-template-columns: 1fr; }
+  .sticker-tile { border-right: 0 !important; }
+  .sticker-tile:last-child { border-bottom: 1px dashed #ffffff30; }
+  .sticker-target span { font-size: 28px; }
+  .sticker-instruction { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .sticker-reveal { animation: none; } .sticker-target { transition: none; } }

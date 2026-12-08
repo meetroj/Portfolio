@@ -1,17 +1,7 @@
 import { useRef } from 'react'
 import { motion, useScroll, useTransform, useMotionTemplate } from 'framer-motion'
+import BrandLogo from './BrandLogo'
 
-const TEXT = 'Meet Røj'
-
-/**
- * Footer-reveal: stuck to the bottom of the viewport BEHIND the page. As the
- * cream contact card lifts away, Meet Røj resolves out of a heavy blur while
- * colour floods INTO the letterforms from the BOTTOM UP.
- *
- * The scrub is measured against the footer's OWN rise into the viewport — not
- * the page scroll — otherwise the whole animation plays out below the fold and
- * you only ever see the finished state.
- */
 export default function Footer() {
   const ref = useRef<HTMLElement>(null)
 
@@ -22,11 +12,7 @@ export default function Footer() {
     offset: ['start 2', 'end end'],
   })
 
-  // 0% → colour line sits at the baseline (letters dark)
-  // 100% → colour line has swept past the cap-height (letters full cream)
-  const stop = useTransform(p, [0.15, 0.95], ['0%', '100%'])
-  // `to top`: the first colour is at the BOTTOM, so cream grows upward
-  const bg = useMotionTemplate`linear-gradient(to top, #eeece4 ${stop}, #262626 ${stop})`
+  const opacity = useTransform(p, [0.15, 0.95], [0.15, 1])
 
   // smeared → razor sharp, landing just before the colour finishes filling
   const blur = useTransform(p, [0.15, 0.8], [30, 0])
@@ -37,12 +23,15 @@ export default function Footer() {
       ref={ref}
       className="sticky bottom-0 z-0 overflow-hidden bg-ink pt-4 md:pt-6"
     >
-      <motion.h2
-        style={{ backgroundImage: bg, filter }}
-        className="pointer-events-none whitespace-nowrap bg-clip-text text-center font-display text-[17vw] font-black leading-[0.78] tracking-tight text-transparent"
+      <motion.a
+        href="#home"
+        aria-label="Meet Roj - back to home"
+        style={{ filter, opacity }}
+        className="footer-brand"
       >
-        {TEXT}
-      </motion.h2>
+        <BrandLogo full />
+      </motion.a>
     </footer>
   )
 }
+

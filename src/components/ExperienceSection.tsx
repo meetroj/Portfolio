@@ -1,299 +1,144 @@
-import { useLayoutEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import MarqueeText from './MarqueeText'
-import ExperienceCard, { type Experience } from './ExperienceCard'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from 'framer-motion'
 import {
-  SiReact,
-  SiTypescript,
-  SiNextdotjs,
-  SiTailwindcss,
-  SiFramer,
-  SiNodedotjs,
-  SiExpress,
-  SiPython,
-  SiMongodb,
-  SiPostgresql,
-  SiDocker,
-  SiGit,
-  SiFigma,
+  SiReact, SiTypescript, SiNextdotjs, SiTailwindcss, SiFramer,
+  SiNodedotjs, SiExpress, SiPython, SiMongodb, SiPostgresql,
+  SiDocker, SiGit, SiFigma,
 } from 'react-icons/si'
+import './ExperienceSection.css'
 
-gsap.registerPlugin(ScrollTrigger)
-
-/**
- * Skills showcase. Two independent animation systems layered:
- *
- *  1. BACKGROUND — a giant "SKILLS" marquee looping left on a pure CSS
- *     timer (MarqueeText). Never tied to scroll; it keeps drifting while the
- *     user reads.
- *  2. FOREGROUND — a fan of tilted paper cards. The section pins and each
- *     discrete chunk of scroll reveals the next card: it flies in from an
- *     off-pose (extra tilt + offset, transparent) and settles into its resting
- *     tilt on top of the previous ones, building the stacked hand of cards.
- *     Scrolling back up plays the reveal in reverse, so it scrubs both ways —
- *     but in steps, not as a continuous blend.
- *
- * prefers-reduced-motion: no pin, no entrances — the full fan renders static,
- * and the marquee collapses to a single static line.
- */
-
-// ── tunables ─────────────────────────────────────────────────────────────────
-const SCROLL_PER_CARD = 620 // px of pinned scroll each card step owns
-const MARQUEE_SPEED = 22 // seconds per marquee loop
-
-// Content is data-driven: add / remove / reorder entries here and the pin
-// distance, thresholds and z-order all follow. rotation/offset place each
-// card's resting spot in the fan. Each card is one skill category.
-const EXPERIENCES: Experience[] = [
-  {
-    index: 'ONE',
-    label: 'SKILLS 01',
-    items: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'Framer Motion'],
-    clientLabel: 'STACK:',
-    client: 'FRONTEND',
-    // every card RESTS dead centre with a small settle tilt; the corner it
-    // waits in is described by `parkX` / `parkY` below.
-    rotation: -3,
-    offsetX: 0,
-    offsetY: 0,
-  },
-  {
-    index: 'TWO',
-    label: 'SKILLS 02',
-    items: ['Node.js', 'Express', 'REST APIs', 'Python'],
-    clientLabel: 'STACK:',
-    client: 'BACKEND',
-    rotation: 2,
-    offsetX: 0,
-    offsetY: 0,
-  },
-  {
-    index: 'THREE',
-    label: 'SKILLS 03',
-    items: ['MongoDB', 'PostgreSQL', 'Docker', 'Git', 'Figma'],
-    clientLabel: 'STACK:',
-    client: 'DATABASES & TOOLS',
-    rotation: -1,
-    offsetX: 0,
-    offsetY: 0,
-  },
-]
-
-// Where cards 2 and 3 WAIT before their turn: the left and right corners.
-// Card 1 has no park pose — it is already centred when the section pins.
-// Fractions of the stage, so the spread scales with the viewport.
-const PARK = [
-  null,
-  { xf: -0.34, yf: -0.24, rotation: -16 }, // card TWO waits top-left
-  { xf: 0.34, yf: 0.24, rotation: 15 }, // card THREE waits bottom-right
-] as const
-
-/** Tech-stack logos shown under the skill cards. */
 const STACK = [
-  { Icon: SiReact, name: 'React' },
-  { Icon: SiTypescript, name: 'TypeScript' },
-  { Icon: SiNextdotjs, name: 'Next.js' },
-  { Icon: SiTailwindcss, name: 'Tailwind CSS' },
-  { Icon: SiFramer, name: 'Framer Motion' },
-  { Icon: SiNodedotjs, name: 'Node.js' },
-  { Icon: SiExpress, name: 'Express' },
-  { Icon: SiPython, name: 'Python' },
-  { Icon: SiMongodb, name: 'MongoDB' },
-  { Icon: SiPostgresql, name: 'PostgreSQL' },
-  { Icon: SiDocker, name: 'Docker' },
-  { Icon: SiGit, name: 'Git' },
-  { Icon: SiFigma, name: 'Figma' },
+  { Icon: SiReact, name: 'React', color: '#61dafb' },
+  { Icon: SiTypescript, name: 'TypeScript', color: '#3178c6' },
+  { Icon: SiNextdotjs, name: 'Next.js', color: '#ffffff' },
+  { Icon: SiTailwindcss, name: 'Tailwind CSS', color: '#38bdf8' },
+  { Icon: SiFramer, name: 'Framer Motion', color: '#bb4bff' },
+  { Icon: SiNodedotjs, name: 'Node.js', color: '#5fa04e' },
+  { Icon: SiExpress, name: 'Express', color: '#ffffff' },
+  { Icon: SiPython, name: 'Python', color: '#ffd343' },
+  { Icon: SiMongodb, name: 'MongoDB', color: '#47a248' },
+  { Icon: SiPostgresql, name: 'PostgreSQL', color: '#699eca' },
+  { Icon: SiDocker, name: 'Docker', color: '#2496ed' },
+  { Icon: SiGit, name: 'Git', color: '#f05032' },
+  { Icon: SiFigma, name: 'Figma', color: '#f24e1e' },
 ]
 
-// A waiting card sits in its corner: pushed out, over-rotated, shrunk back and
-// dimmed so the centred card clearly reads as the active one.
-const enterPose = (i: number, stage: { w: number; h: number }) => {
-  const park = PARK[i]
-  if (!park) return restPose(EXPERIENCES[i])
-  return {
-    x: park.xf * stage.w,
-    y: park.yf * stage.h,
-    rotation: park.rotation,
-    scale: 0.78,
-    opacity: 0.35,
-  }
+function SkillReveal({ row, progress, reducedMotion, elementRef, className, children }: {
+  row: number
+  progress: MotionValue<number>
+  reducedMotion: boolean
+  elementRef: (element: HTMLLIElement | null) => void
+  className: string
+  children: ReactNode
+}) {
+  const start = 0.3 + row * 0.12
+  const opacity = useTransform(progress, [start, start + 0.14], [0, 1])
+  const y = useTransform(progress, [start, start + 0.14], [100, 0])
+  const [visible, setVisible] = useState(false)
+  useMotionValueEvent(opacity, 'change', (value) => setVisible(value > 0.5))
+  return (
+    <motion.li
+      ref={elementRef}
+      className={className}
+      inert={!reducedMotion && !visible}
+      style={{ opacity: reducedMotion ? 1 : opacity, y: reducedMotion ? 0 : y }}
+    >
+      {children}
+    </motion.li>
+  )
 }
 
-// The active pose: dead centre, full size.
-const restPose = (e: Experience) => ({
-  x: e.offsetX,
-  y: e.offsetY,
-  rotation: e.rotation,
-  scale: 1,
-  opacity: 1,
-})
-
-// Skeleton typography for the giant background word: hollow letterforms —
-// transparent fill with a cream stroke — so the huge SKILLS reads as an
-// outline the paper cards pass in front of.
-const skeletonMarquee =
-  'w-full font-display text-[34vh] font-black uppercase leading-none tracking-tight text-transparent md:text-[46vh] [-webkit-text-stroke:1px_rgba(245,243,235,0.28)] md:[-webkit-text-stroke:2px_rgba(245,243,235,0.28)]'
-
 export default function ExperienceSection() {
-  // the pin is scoped to the card-fan stage only — the skills block below it
-  // scrolls normally once the fan is done
-  const stageRef = useRef<HTMLDivElement>(null)
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([])
+  const sectionRef = useRef<HTMLElement>(null)
+  const itemRefs = useRef<(HTMLLIElement | null)[]>([])
+  const reducedMotion = useReducedMotion()
+  const [columns, setColumns] = useState(() => window.innerWidth <= 600 ? 3 : 5)
+  const [interaction, setInteraction] = useState<{ active: number; neighbors: number[] } | null>(null)
+  const scrollYProgress = useMotionValue(0)
 
-  useLayoutEffect(() => {
-    const stage = stageRef.current
-    if (!stage) return
-    const cards = cardRefs.current.filter(Boolean) as HTMLDivElement[]
-    if (cards.length !== EXPERIENCES.length) return
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  useEffect(() => {
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      const section = sectionRef.current
+      if (!section) return
+      setColumns(window.innerWidth <= 600 ? 3 : 5)
+      const rect = section.getBoundingClientRect()
+      const distance = rect.height - window.innerHeight
+      scrollYProgress.set(distance > 0 ? Math.max(0, Math.min(1, -rect.top / distance)) : 1)
+    }
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
+    measure()
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+    }
+  }, [scrollYProgress])
+  const headingOpacity = useTransform(scrollYProgress, [0.06, 0.3], [1, 0.045])
+  const headingScale = useTransform(scrollYProgress, [0.08, 0.5], [1, 0.94])
 
-    // the park corners are fractions of the stage, so they follow the viewport
-    const stageSize = () => ({ w: stage.offsetWidth, h: stage.offsetHeight })
-
-    const ctx = gsap.context(() => {
-      // centre every card on the stage, then park it at its active pose
-      cards.forEach((el, i) => {
-        gsap.set(el, { xPercent: -50, yPercent: -50, ...restPose(EXPERIENCES[i]) })
-      })
-
-      // reduced motion: cards just sit stacked at centre — done
-      if (reduced) return
-
-      // cards 2 and 3 wait out in their corners until their step
-      cards.forEach((el, i) => {
-        if (i > 0) gsap.set(el, enterPose(i, stageSize()))
-      })
-
-      const N = EXPERIENCES.length
-      // shown[i] mirrors whether card i is currently revealed, so onUpdate only
-      // fires a tween when a threshold is actually crossed — discrete steps,
-      // not a continuous scrub
-      const shown = EXPERIENCES.map((_, i) => i === 0)
-
-      ScrollTrigger.create({
-        trigger: stage,
-        start: 'top top',
-        end: `+=${N * SCROLL_PER_CARD}`,
-        pin: true,
-        anticipatePin: 1,
-        // settle on the middle of a card's chunk, never between two states
-        snap: {
-          snapTo: EXPERIENCES.map((_, i) => (i + 0.5) / N),
-          duration: { min: 0.2, max: 0.5 },
-          ease: 'power1.inOut',
-        },
-        onUpdate(self) {
-          // progress 0–1/N = card 1 alone, 1/N–2/N = cards 1+2, … (spec's
-          // "which card is active is a discrete decision" mapping)
-          const active = Math.min(N - 1, Math.floor(self.progress * N))
-          for (let i = 1; i < N; i++) {
-            const want = i <= active
-            if (want === shown[i]) continue
-            shown[i] = want
-            // the card arriving at centre must sit on top of the stack
-            gsap.set(cards[i], { zIndex: want ? 30 + i : 10 + i })
-            gsap.to(
-              cards[i],
-              want
-                ? {
-                    ...restPose(EXPERIENCES[i]),
-                    duration: 0.6,
-                    ease: 'power2.out',
-                    overwrite: 'auto',
-                  }
-                : {
-                    ...enterPose(i, stageSize()),
-                    duration: 0.45,
-                    ease: 'power2.in',
-                    overwrite: 'auto',
-                  },
-            )
-          }
-        },
-      })
-
-      // keep the parked corners correct when the viewport changes
-      ScrollTrigger.addEventListener('refresh', () => {
-        const size = stageSize()
-        cards.forEach((el, i) => {
-          if (i > 0 && !shown[i]) gsap.set(el, enterPose(i, size))
-        })
-      })
-    }, stage)
-
-    return () => ctx.revert()
-  }, [])
+  function activate(index: number) {
+    const current = itemRefs.current[index]
+    if (!current) return
+    const origin = { x: current.offsetLeft, y: current.offsetTop }
+    const closest: Record<string, { index: number; distance: number }> = {}
+    itemRefs.current.forEach((item, candidate) => {
+      if (!item || candidate === index) return
+      const dx = item.offsetLeft - origin.x
+      const dy = item.offsetTop - origin.y
+      const direction = Math.abs(dy) < 5 ? (dx < 0 ? 'left' : 'right')
+        : Math.abs(dx) < 5 ? (dy < 0 ? 'up' : 'down') : null
+      if (!direction) return
+      const distance = Math.abs(dx) + Math.abs(dy)
+      if (!closest[direction] || distance < closest[direction].distance) closest[direction] = { index: candidate, distance }
+    })
+    setInteraction({ active: index, neighbors: Object.values(closest).map(({ index: neighbor }) => neighbor) })
+  }
 
   return (
-    <section
-      id="experience"
-      ref={stageRef}
-      className="relative z-10 h-screen overflow-hidden bg-ink text-cream"
-    >
-      {/* ── background marquee — time-driven, never tied to scroll ── */}
-      <div className="absolute inset-0 z-0 flex items-center">
-        <MarqueeText text="SKILLS" speed={MARQUEE_SPEED} className={skeletonMarquee} />
-      </div>
-
-      {/* small section tag so the pinned screen still says what it is */}
-      <p className="absolute left-6 top-20 z-30 font-mono text-[10px] tracking-[0.3em] text-cream/50 md:left-10 md:top-24 md:text-xs">
-        ( SKILLS )
-      </p>
-
-      {/* ── heading + caption — solid type, sits BEHIND the cards ── */}
-      <div className="pointer-events-none absolute inset-x-0 top-[15%] z-10 flex flex-col items-center px-6 text-center">
-        <h2 className="font-display text-2xl font-extrabold uppercase leading-[1.05] tracking-tight text-cream md:text-4xl">
-          Types of Skills
-          <br />
-          I Have &mdash; You Might Need
-        </h2>
-        <p className="mt-4 max-w-md font-mono text-xs leading-relaxed text-cream/60 md:text-sm">
-          The skills I reach for to design and ship fast, modern web products.
-        </p>
-      </div>
-
-      {/* ── the cards — GSAP owns every transform ── */}
-      <div className="absolute inset-0 z-20">
-        {EXPERIENCES.map((exp, i) => (
-          <ExperienceCard
-            key={exp.label}
-            data={exp}
-            zIndex={10 + i}
-            ref={(el) => {
-              cardRefs.current[i] = el
-            }}
-          />
-        ))}
-      </div>
-
-      {/* ── fixed key CTA, bottom-left, above the stack ── */}
-      <a
-        href="#contact"
-        aria-label="Get in touch"
-        className="group absolute bottom-6 left-6 z-40 grid h-12 w-12 place-items-center rounded-full bg-[#2f7d6d] text-cream shadow-lg transition-transform duration-300 hover:scale-110 md:bottom-10 md:left-10 md:h-14 md:w-14"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-5 w-5 transition-transform duration-300 group-hover:rotate-45 md:h-6 md:w-6"
+    <section ref={sectionRef} id="experience" className="skills-section relative z-10 bg-ink text-cream" aria-labelledby="skills-heading">
+      <div className="skills-stage">
+        <motion.h2
+          id="skills-heading"
+          className="skills-heading font-display font-extrabold"
+          style={{ opacity: reducedMotion ? 0.045 : headingOpacity, scale: reducedMotion ? 1 : headingScale }}
         >
-          {/* key icon */}
-          <circle cx="7.5" cy="15.5" r="4.5" />
-          <path d="m11 12 10-10" />
-          <path d="m16 7 3 3" />
-        </svg>
-      </a>
-
-      {/* ── tech-stack logo row, under the fan ── */}
-      <div className="absolute inset-x-0 bottom-8 z-30 flex flex-wrap items-center justify-center gap-5 px-6 md:bottom-10 md:gap-6">
-        {STACK.map(({ Icon, name }) => (
-          <Icon key={name} title={name} className="h-5 w-5 text-cream/60 md:h-7 md:w-7" />
-        ))}
+          My Stack
+        </motion.h2>
+        <ul
+          className="skills-grid"
+          aria-label="My technology stack"
+        >
+          {STACK.map(({ Icon, name, color }, index) => (
+            <SkillReveal
+              key={name}
+              row={Math.floor(index / columns)}
+              progress={scrollYProgress}
+              reducedMotion={!!reducedMotion}
+              elementRef={(element) => { itemRefs.current[index] = element }}
+              className={`skills-item${interaction?.active === index ? ' is-active' : ''}${interaction?.neighbors.includes(index) ? ' is-neighbor' : ''}`}
+            >
+              <div
+                className="skill-logo"
+                tabIndex={0}
+                role="img"
+                aria-label={name}
+                style={{ '--skill-color': color } as CSSProperties}
+                onPointerEnter={(event) => { if (event.pointerType !== 'touch') activate(index) }}
+                onPointerLeave={() => setInteraction(null)}
+                onFocus={() => activate(index)}
+                onBlur={() => setInteraction(null)}
+              >
+                <Icon className="skill-icon" aria-hidden="true" />
+                <span className="skill-name" aria-hidden="true">{name}</span>
+              </div>
+            </SkillReveal>
+          ))}
+        </ul>
+        <p className="skills-caption">The tools behind my work.</p>
       </div>
     </section>
   )
