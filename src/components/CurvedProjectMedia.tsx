@@ -116,7 +116,7 @@ export default function CurvedProjectMedia({ video, poster, index, position, ben
     let lastTime = -1
     const draw = () => {
       animation = 0
-      if (disposed || !ready || document.hidden) return
+      if (disposed || !ready || document.hidden || gl.isContextLost()) return
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform1f(offsetUniform, index - position.get())
       gl.uniform1f(flexUniform, Math.max(-0.22, Math.min(0.22, bendPosition.get() - position.get())))
@@ -125,6 +125,8 @@ export default function CurvedProjectMedia({ video, poster, index, position, ben
       const mediaRatio = sourceWidth / sourceHeight
       gl.uniform2f(fitUniform, Math.min(1, mediaRatio / cardRatio), Math.min(1, cardRatio / mediaRatio))
       gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 2)
+      // Keep the poster visible until the canvas has actually drawn its frame.
+      element.classList.add('is-ready')
     }
     const schedule = () => { if (!animation && !disposed) animation = requestAnimationFrame(draw) }
     const upload = (source: TexImageSource, width: number, height: number) => {
@@ -139,7 +141,6 @@ export default function CurvedProjectMedia({ video, poster, index, position, ben
       sourceWidth = width
       sourceHeight = height
       ready = true
-      element.classList.add('is-ready')
       schedule()
     }
     const image = new Image()
@@ -171,8 +172,13 @@ export default function CurvedProjectMedia({ video, poster, index, position, ben
     }
     const resize = new ResizeObserver(() => {
       const ratio = Math.min(window.devicePixelRatio || 1, 1.25)
-      element.width = Math.max(1, Math.round(element.clientWidth * ratio))
-      element.height = Math.max(1, Math.round(element.clientHeight * ratio))
+      const width = Math.max(1, Math.round(element.clientWidth * ratio))
+      const height = Math.max(1, Math.round(element.clientHeight * ratio))
+      if (element.width !== width || element.height !== height) {
+        element.classList.remove('is-ready')
+        element.width = width
+        element.height = height
+      }
       gl.viewport(0, 0, element.width, element.height)
       schedule()
     })

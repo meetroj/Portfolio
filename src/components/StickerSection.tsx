@@ -28,11 +28,39 @@ function StickerTile({ sticker, index }: { sticker: typeof STICKERS[number]; ind
   const stickerRef = useRef<HTMLButtonElement>(null)
   const dragging = useRef(false)
   const [placed, setPlaced] = useState(false)
+  const [revealReady, setRevealReady] = useState(false)
   const [overTarget, setOverTarget] = useState(false)
   const reducedMotion = useReducedMotion()
   const [bounds, setBounds] = useState({ left: 0, right: 0, top: 0, bottom: 0 })
   const x = useMotionValue(0)
   const y = useMotionValue(0)
+
+  useEffect(() => {
+    const tile = tileRef.current
+    if (!tile) return
+    // Fetch before the first interaction, without delaying the site's initial load.
+    const image = new Image()
+    const preload = () => {
+      if (!image.src) image.src = asset(sticker.gif)
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      preload()
+      observer.disconnect()
+    }, { rootMargin: '1200px' })
+    observer.observe(tile)
+    tile.addEventListener('pointerdown', preload)
+    tile.addEventListener('focusin', preload)
+    return () => {
+      observer.disconnect()
+      tile.removeEventListener('pointerdown', preload)
+      tile.removeEventListener('focusin', preload)
+    }
+  }, [sticker.gif])
+
+  useEffect(() => {
+    if (!placed) setRevealReady(false)
+  }, [placed])
 
   useEffect(() => {
     const tile = tileRef.current
@@ -79,8 +107,13 @@ function StickerTile({ sticker, index }: { sticker: typeof STICKERS[number]; ind
   }
 
   return (
-    <div ref={tileRef} className={`sticker-tile${placed ? ' is-placed' : ''}${overTarget ? ' is-over-target' : ''}`}>
-      {placed && <img className="sticker-reveal" src={asset(sticker.gif)} alt={`${sticker.label} animation`} />}
+    <div ref={tileRef} className={`sticker-tile${placed ? ' is-placed' : ''}${revealReady ? ' is-reveal-ready' : ''}${overTarget ? ' is-over-target' : ''}`}>
+      {placed && <img className="sticker-reveal" src={asset(sticker.gif)} alt={`${sticker.label} animation`}
+        onLoad={async event => {
+          const image = event.currentTarget
+          try { await image.decode() } catch { return }
+          if (image.isConnected) setRevealReady(true)
+        }} />}
       <div ref={targetRef} className="sticker-target" aria-hidden="true">
         <StickerTargetShape image={sticker.image} />
         <span>Drop it<br />here</span>
@@ -124,7 +157,7 @@ function StickerTile({ sticker, index }: { sticker: typeof STICKERS[number]; ind
       </div>
       {!placed && <span className="sticker-instruction" aria-hidden="true">Drag & drop <span>&#8599;</span></span>}
       <span className="sticker-tile-number" aria-hidden="true">0{index + 1}</span>
-      <span className="sticker-status" role="status">{placed ? `${sticker.label} sticker placed. Animation revealed.` : ''}</span>
+      <span className="sticker-status" role="status">{placed ? `${sticker.label} sticker placed. ${revealReady ? 'Animation revealed.' : 'Loading animation.'}` : ''}</span>
     </div>
   )
 }

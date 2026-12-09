@@ -195,6 +195,8 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
   const bendPosition = useSpring(position, { stiffness: 160, damping: 25, mass: 0.7 })
   const positionAnimation = useRef<{ stop: () => void } | null>(null)
   const settleTimer = useRef(0)
+  const inputFrame = useRef(0)
+  const inputTarget = useRef(0)
   const target = useRef(0)
   const activeRef = useRef(0)
   const gesture = useRef<{ id: number; x: number; y: number; position: number; lastX: number; lastTime: number; velocity: number; dragging: boolean } | null>(null)
@@ -208,6 +210,27 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
   const cardWidth = width < 640 ? Math.min(width * 0.78, Math.max(200, (height - 220) / 0.7)) : Math.min(width * 0.52, 1000, Math.max(320, (height - 220) / 0.565))
   const stride = cardWidth + width * 0.035
   const renderRadius = Math.max(1, Math.floor((width + cardWidth) / (2 * stride) + 0.5))
+
+  useEffect(() => {
+    // Cache the small previews before a fast gesture brings a new card onscreen.
+    const previews = items.map(item => { const image = new Image(); image.src = item.image; return image })
+    return () => { previews.forEach(image => { image.onload = null }) }
+  }, [items])
+
+  const followInput = useCallback((next: number) => {
+    positionAnimation.current?.stop()
+    inputTarget.current = clamp(next, position.get() - 1, position.get() + 1)
+    if (inputFrame.current) return
+    let last = performance.now()
+    const advance = (now: number) => {
+      const step = Math.min(32, now - last) / 1000 * 1.8
+      last = now
+      const remaining = inputTarget.current - position.get()
+      position.set(position.get() + clamp(remaining, -step, step))
+      inputFrame.current = Math.abs(remaining) > step ? requestAnimationFrame(advance) : 0
+    }
+    inputFrame.current = requestAnimationFrame(advance)
+  }, [position])
 
   useEffect(() => {
     const element = stage.current
@@ -232,21 +255,25 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
   const settle = useCallback((next: number) => {
     if (!total) return
     window.clearTimeout(settleTimer.current)
-    const destination = total === 1 ? 0 : next
+    cancelAnimationFrame(inputFrame.current)
+    inputFrame.current = 0
+    // Repeated clicks cannot build an accelerating queue of distant projects.
+    const destination = total === 1 ? 0 : clamp(next, Math.ceil(position.get()) - 1, Math.floor(position.get()) + 1)
     target.current = destination
     positionAnimation.current?.stop()
     if (reduced) {
       position.jump(destination)
     } else {
       positionAnimation.current = animate(position, destination, {
-        duration: 0.45,
-        ease: [0.22, 1, 0.36, 1],
+        duration: Math.max(0.55, Math.abs(destination - position.get()) * 0.85),
+        ease: [0.25, 0.1, 0.25, 1],
       })
     }
   }, [total, reduced, position])
 
   useEffect(() => () => {
     positionAnimation.current?.stop()
+    cancelAnimationFrame(inputFrame.current)
     window.clearTimeout(settleTimer.current)
   }, [])
 
@@ -262,19 +289,21 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
       positionAnimation.current?.stop()
       // Follow the whole swipe and its native momentum, then complete the
       // move to the nearest project once the gesture finishes.
-      position.set(position.get() + horizontal * unit * 0.85 / stride)
-      target.current = Math.round(position.get())
+      followInput((inputFrame.current ? inputTarget.current : position.get()) + horizontal * unit * 0.85 / stride)
+      target.current = Math.round(inputTarget.current)
       window.clearTimeout(settleTimer.current)
-      settleTimer.current = window.setTimeout(() => settle(Math.round(position.get())), 180)
+      settleTimer.current = window.setTimeout(() => settle(Math.round(inputTarget.current)), 180)
     }
     element.addEventListener('wheel', onWheel, { passive: false })
     return () => element.removeEventListener('wheel', onWheel)
-  }, [position, settle, stride, total, width])
+  }, [position, followInput, settle, stride, total, width])
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || total < 2) return
     window.clearTimeout(settleTimer.current)
     positionAnimation.current?.stop()
+    cancelAnimationFrame(inputFrame.current)
+    inputFrame.current = 0
     gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, position: position.get(), lastX: event.clientX, lastTime: performance.now(), velocity: 0, dragging: false }
   }
   const moveDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -297,7 +326,7 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
     current.velocity = (current.lastX - event.clientX) / elapsed / stride
     current.lastX = event.clientX
     current.lastTime = now
-    position.set(current.position - dx / stride)
+    followInput(current.position - dx / stride)
   }
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>, cancelled = false) => {
     const current = gesture.current
@@ -307,7 +336,7 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
     suppressClickUntil.current = performance.now() + 400
     setDragging(false)
     const velocity = performance.now() - current.lastTime < 100 ? current.velocity : 0
-    const destination = position.get() + (cancelled || reduced ? 0 : clamp(velocity * 160, -0.25, 0.25))
+    const destination = inputTarget.current + (cancelled || reduced ? 0 : clamp(velocity * 160, -0.25, 0.25))
     settle(Math.round(destination))
   }
 
