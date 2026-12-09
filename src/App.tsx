@@ -98,7 +98,7 @@ function ScrollProgress() {
 
 /* ── peel-off sticker: sliced into strips that roll onto a cylinder ─────────── */
 const STICKER_W = 340
-const STICKER_H = 140 // snug to the 3 lines — no dead space at the bottom
+const STICKER_H = 140 // snug to the 3 lines, no dead space at the bottom
 const STRIPS = 56 // more strips = finer facets = no visible seam lines
 const ROLL_R = 26 // radius of the roll the sticker curls into
 
@@ -155,7 +155,7 @@ function PeelStrip({ peel, i }: { peel: MotionValue<number>; i: number }) {
           <StickerFace />
         </div>
       </div>
-      {/* blank paper back — seen once a strip rolls past 90° */}
+      {/* blank paper back, seen once a strip rolls past 90° */}
       <div
         className="absolute inset-0 backface-hidden"
         style={{ transform: 'rotateY(180deg)', background: '#e3d49a' }}
@@ -178,7 +178,7 @@ function Hero() {
     })
     return () => controls.stop()
   }, [peel])
-  // hidden while it's still fully rolled (during the delay) — it only appears
+  // hidden while it's still fully rolled (during the delay), it only appears
   // once it actually starts unrolling, so nothing sits on screen beforehand
   const stickerOpacity = useTransform(peel, [1, 0.97], [0, 1])
 
@@ -210,7 +210,7 @@ function Hero() {
             </h1>
           </div>
 
-          {/* ── portrait — reveals in place (top→bottom wipe) after the headline.
+          {/* ── portrait, reveals in place (top→bottom wipe) after the headline.
                  The dive into its hole is driven by the wrapper's scale above. ── */}
           <motion.div
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
@@ -226,7 +226,7 @@ function Hero() {
             />
           </motion.div>
 
-          {/* ── left: what I do — a sticker that UNROLLS onto the page on load ── */}
+          {/* ── left: what I do, a sticker that UNROLLS onto the page on load ── */}
           <motion.div
             style={{ opacity: stickerOpacity }}
             className="absolute bottom-[9%] left-6 z-30 origin-bottom-left -rotate-4 scale-[0.66] md:left-10 md:scale-100"
@@ -240,7 +240,7 @@ function Hero() {
               ))}
             </div>
 
-            {/* tape — slapped on once the sticker has finished unrolling */}
+            {/* tape, slapped on once the sticker has finished unrolling */}
             <motion.span
               initial={{ opacity: 0, scale: 0.7 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -302,13 +302,13 @@ function App() {
             <Hero />
             {sectionsReady && <About />}
           </div>
-          {/* pinned OUR WORKS horizontal-scroll showcase — opaque black panel */}
+          {/* pinned OUR WORKS horizontal-scroll showcase, opaque black panel */}
           {sectionsReady && <OurWorks />}
           {sectionsReady && <StickerSection />}
           {sectionsReady && <ExperienceSection />}
           {/* footer-reveal is scoped to this wrapper: the sticky footer can
-              only pin while THIS block is on screen — never earlier */}
-          <div className="relative">
+              only pin while THIS block is on screen, never earlier */}
+          <div className={`relative${sectionsReady ? ' contact-footer' : ''}`}>
             {sectionsReady && <Contact />}
             {sectionsReady && <Footer />}
           </div>

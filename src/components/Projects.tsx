@@ -42,15 +42,15 @@ const chrome = (i: number) => slotOf(i) + ROW // row i's BOTTOM edge = its media
 // ───────────────────────── OUR WORK, phase one ─────────────────────────
 // The panel opens DARK (the fixed backdrop is already black after About): a wall
 // of "OUR WORK" repeated line after line rises from below the fold, and the
-// scroll ZOOMS INTO it — the lines swell until the middle one fills the whole
+// scroll ZOOMS INTO it, the lines swell until the middle one fills the whole
 // screen, cropped mid-word like a poster too big for the page. Along the way a
 // couple of shots fade in inside camera-viewfinder brackets, and a one-line
 // caption settles under them. Then a cream sheet wipes up over the whole
 // composition and the Project / Industry / Link phase plays out on it.
-const ROWS = 7 // odd — the zoom converges on the middle line
+const ROWS = 7 // odd, the zoom converges on the middle line
 const ZOOM_FROM = 0.55 // wall scale at the start: several lines visible
 const ZOOM_TO = 2.2 // wall scale at the end: ONE line fills the screen
-const STRETCH = 1.25 // extra x-stretch — the extended, wider-than-tall look
+const STRETCH = 1.25 // extra x-stretch, the extended, wider-than-tall look
 const ZOOM_END = 0.85 // fraction of the intro the zoom itself spans
 
 const easeInOut = (t: number) =>
@@ -65,17 +65,17 @@ type Win = {
 
 /**
  * Sequential timeline. The OUR WORK zoom owns the INTRO window; then each
- * project ENTERS as one motion — the label row climbs from the bottom of the
+ * project ENTERS as one motion, the label row climbs from the bottom of the
  * screen into its slot while its media grows underneath it, glued to the row's
- * bottom edge — then holds, then the media collapses upward and the next project
+ * bottom edge, then holds, then the media collapses upward and the next project
  * enters.
  */
 function buildTimeline(n: number) {
-  const INTRO = 6 // the zoom into the OUR WORK wall — the slow, cinematic beat
+  const INTRO = 6 // the zoom into the OUR WORK wall, the slow, cinematic beat
   const ENTER = 3
   const HOLD = 0.7
-  const LAST_HOLD = 0.3 // short — the last image starts sweeping away sooner
-  // HANDOFF: project i collapses upward while project i+1 rises in — they share
+  const LAST_HOLD = 0.3 // short, the last image starts sweeping away sooner
+  // HANDOFF: project i collapses upward while project i+1 rises in, they share
   // the SAME window, so the next one arrives *as* the current one leaves.
   const HANDOFF = 2
   let t = 0
@@ -84,7 +84,7 @@ function buildTimeline(n: number) {
   const enters: [number, number][] = []
   const closes: ([number, number] | null)[] = []
 
-  // phase one: the zoom. The first project only rises at its very tail — the
+  // phase one: the zoom. The first project only rises at its very tail, the
   // rows are ink-on-cream, so they have to wait for the cream sheet's wipe to
   // reach the bottom of the screen before they can be seen climbing.
   const intro = take(INTRO)
@@ -98,7 +98,7 @@ function buildTimeline(n: number) {
     if (last) {
       // The LAST project has NO close on the pinned timeline. Its sweep is driven
       // by the UNPIN scroll instead (see `pOut`), so the image wipes away *while*
-      // the panel scrolls up and the next section rises — no pinned "stuck" beat.
+      // the panel scrolls up and the next section rises, no pinned "stuck" beat.
       closes[i] = null
     } else {
       const w = take(HANDOFF)
@@ -113,7 +113,7 @@ function buildTimeline(n: number) {
     return {
       enterStart: enters[i][0] / total,
       enterEnd: enters[i][1] / total,
-      // parked past the end — bounds must stay DISTINCT (a zero-width
+      // parked past the end, bounds must stay DISTINCT (a zero-width
       // useTransform range yields NaN and kills the media)
       closeStart: close ? close[0] / total : 9,
       closeEnd: close ? close[1] / total : 10,
@@ -127,19 +127,19 @@ const TIMELINE = buildTimeline(PROJECTS.length)
 const windows = (i: number) => TIMELINE.wins[i] ?? TIMELINE.wins[0]
 const INTRO_WIN: [number, number] = [TIMELINE.introStart, TIMELINE.introEnd]
 
-// how far into the pin the dark zoom runs — App uses this to keep the fixed
+// how far into the pin the dark zoom runs, App uses this to keep the fixed
 // header up during the zoom (it reads fine on black) and hide it only once the
 // heading/rows take over the top of the screen
 export const INTRO_FRACTION = TIMELINE.introEnd
 
 // pulled in from the left so the line clears the fixed MEET RØJ wordmark
 const ROW_CLS = 'grid grid-cols-12 items-center gap-4 pl-40 pr-6 md:pl-64 md:pr-10'
-const HEAD_TOP = 32 // px — where the heading line parks (matches the sticky's pt-8)
+const HEAD_TOP = 32 // px, where the heading line parks (matches the sticky's pt-8)
 
 /**
  * A photograph floating over the dark zoom, framed by camera-viewfinder corner
  * brackets. Fades/scales in over its own window, drifts slowly for parallax,
- * and blinks out right at the end — by then the cream sheet has already wiped
+ * and blinks out right at the end, by then the cream sheet has already wiped
  * over it, so the cut is never seen (it just must not reappear at the unpin).
  */
 function FloatShot({
@@ -196,12 +196,12 @@ function Row({
   // same window, so the two travel together and the video's top edge can never
   // creep up over the label. Because the media sits ABOVE the rows in z-order,
   // a rising row stays hidden under the previous project's image until that
-  // image has collapsed away — so the line always appears from below it.
+  // image has collapsed away, so the line always appears from below it.
   const enterF = useTransform(p, [enterStart, enterEnd], [0, 1])
   const downF = useTransform(enterF, (v) => 1 - v)
   const top = useMotionTemplate`calc(${slot}px + (100vh - ${ROW + slot}px) * ${downF})`
 
-  // parked, the row sits ON the bottom edge of the screen — during the dark
+  // parked, the row sits ON the bottom edge of the screen, during the dark
   // zoom that leaked ink text over the black, so it stays invisible until the
   // moment it starts climbing (the cream sheet has covered the bottom by then)
   const opacity = useTransform(p, [enterStart - 0.008, enterStart], [0, 1])
@@ -233,7 +233,7 @@ function Row({
 
 /**
  * The media. Its TOP edge is glued to the row's bottom edge and its bottom edge
- * is pinned to the screen — so it grows UP together with the rising line, out of
+ * is pinned to the screen, so it grows UP together with the rising line, out of
  * the bottom-left corner. On close the top stays put and it collapses upward.
  */
 function Media({
@@ -257,7 +257,7 @@ function Media({
 
   // Non-last projects close on the PINNED timeline (handing off to the next one).
   // The LAST project closes on the UNPIN scroll, so it wipes left→right and rises
-  // AS the panel scrolls up and the next section comes in — not while stuck.
+  // AS the panel scrolls up and the next section comes in, not while stuck.
   const closeInner = useTransform(p, [closeStart, closeEnd], [1, 0])
   const closeOuter = useTransform(pOut, [0, 0.6], [1, 0])
   const closeF = last ? closeOuter : closeInner
@@ -314,7 +314,7 @@ export default function Projects() {
     offset: ['start start', 'end end'],
   })
   // The zoom follows a SPRING chasing the scroll rather than the scroll itself,
-  // so a flick of the wheel doesn't snap it — it glides after it and settles.
+  // so a flick of the wheel doesn't snap it, it glides after it and settles.
   // Kept stiff: a soft spring lags a fast scroll then catches up in a rush, which
   // is the very snap we're avoiding. The rows and videos stay on the RAW scroll,
   // since their geometry has to line up to the pixel.
@@ -327,23 +327,23 @@ export default function Projects() {
   // ── the wall of type ──
   // rises from below the fold first, then the zoom carries it in. Origin is the
   // LEFT edge at the wall's vertical centre, so the middle line swells in place
-  // and the text crops off the right edge as it grows — never off the left.
+  // and the text crops off the right edge as it grows, never off the left.
   const stackS = useTransform(pGlide, [at(0), at(ZOOM_END)], [ZOOM_FROM, ZOOM_TO], {
     ease: easeInOut,
   })
   const stackSX = useTransform(stackS, (v) => v * STRETCH)
   // The wall stays LOW for the whole zoom: it opens with only the top lines
   // peeking into the bottom half of the screen (the black top half is where the
-  // shots land), and it only finishes centring — the ONE line filling the
-  // screen — right as the zoom ends, when the third shot is arriving.
+  // shots land), and it only finishes centring, the ONE line filling the
+  // screen, right as the zoom ends, when the third shot is arriving.
   const stackY = useTransform(pGlide, [at(0), at(ZOOM_END)], [dim.h * 0.62, 0], {
     ease: easeInOut,
   })
-  // parked behind the cream sheet after the wipe — blink it out so the unpin
+  // parked behind the cream sheet after the wipe, blink it out so the unpin
   // retraction reveals the NEXT section behind the panel, not this wall again
   const stackOpacity = useTransform(p, [at(0.97), at(1)], [1, 0])
 
-  // the caption under the shots — settles in late, covered by the wipe
+  // the caption under the shots, settles in late, covered by the wipe
   const tagOpacity = useTransform(p, [at(0.55), at(0.66), at(0.97), at(1)], [0, 1, 1, 0])
   const tagY = useTransform(p, [at(0.55), at(0.66)], [28, 0])
 
@@ -370,22 +370,22 @@ export default function Projects() {
   })
 
   // The cream backdrop RECEDES from the bottom as the last image folds up into the
-  // top-right — its bottom edge rides exactly on the image's bottom edge. The next
+  // top-right, its bottom edge rides exactly on the image's bottom edge. The next
   // section sits directly BEHIND this panel (Skills is pulled up by -100vh and
-  // already pinned), so what gets uncovered is the real content, in position — not
+  // already pinned), so what gets uncovered is the real content, in position, not
   // a stand-in colour you have to scroll past before anything shows up.
   const lastTop = chrome(PROJECTS.length - 1)
   const lastClose = useTransform(pOut, [0, 0.6], [1, 0])
   const creamHeight = useMotionTemplate`calc(${lastTop}px + (100vh - ${lastTop}px) * ${lastClose})`
 
   return (
-    // no bg on the section — the dark phase rides the fixed black backdrop that
+    // no bg on the section, the dark phase rides the fixed black backdrop that
     // About flipped on, and the cream lives on the wiping sheet, so the next
     // section can show through as the sheet pulls back at the end
     <section id="work" className="relative z-10 text-ink">
       <div ref={ref} className="relative h-[480vh]">
         <div className="sticky top-0 h-screen overflow-hidden pt-8">
-          {/* PHASE ONE — the OUR WORK wall, zooming in line after line */}
+          {/* PHASE ONE, the OUR WORK wall, zooming in line after line */}
           <motion.div
             style={{
               y: stackY,
@@ -406,7 +406,7 @@ export default function Projects() {
             ))}
           </motion.div>
 
-          {/* the shots floating in over the black top half, one after another —
+          {/* the shots floating in over the black top half, one after another,
               the wall reaches its single-line state as the THIRD one arrives */}
           <FloatShot
             src="/1.jpeg"
@@ -439,16 +439,16 @@ export default function Projects() {
             className="right-[-4%] top-[6%] aspect-3/4 w-[34vw] max-w-80"
           />
 
-          {/* the caption — quiet, grey, centred low like a photo credit */}
+          {/* the caption, quiet, grey, centred low like a photo credit */}
           <motion.p
             style={{ opacity: tagOpacity, y: tagY }}
             className="pointer-events-none absolute inset-x-0 bottom-[12%] z-2 mx-auto max-w-xl px-6 text-center font-sans text-base text-cream/70 md:text-xl"
           >
-            A selection of client work — taken from an empty folder to a live,
+            Client work, taken from an empty folder to a live,
             working product.
           </motion.p>
 
-          {/* the cream sheet the rows phase is printed on — wipes up over the dark
+          {/* the cream sheet the rows phase is printed on, wipes up over the dark
               composition, then retracts upward at the very end */}
           <motion.div
             style={{ height: creamHeight, y: sheetY }}

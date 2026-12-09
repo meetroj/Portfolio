@@ -7,7 +7,7 @@ import FramedImage, { type Shot } from './FramedImage'
 gsap.registerPlugin(ScrollTrigger)
 
 /**
- * The work showcase — a standalone pinned section, scrubbed by scroll.
+ * The work showcase, a standalone pinned section, scrubbed by scroll.
  *
  * While pinned: the giant OUR WORK headline grows letter by letter out of a
  * bottom mask (background layer), the shots fly in from off-screen right with
@@ -20,7 +20,7 @@ gsap.registerPlugin(ScrollTrigger)
 // ONE knob: how many px of scroll drive the whole pinned sequence.
 const SCROLL_LENGTH = 3400
 
-// Config-driven shot list — swap sources / rest spots / travel here; the
+// Config-driven shot list, swap sources / rest spots / travel here; the
 // timeline logic below reads it and never needs touching.
 const SHOTS: Shot[] = [
   {
@@ -50,7 +50,7 @@ const SHOTS: Shot[] = [
 ]
 
 // where each shot's travel begins on the master timeline (timeline seconds are
-// relative units under scrub — only the ratios matter)
+// relative units under scrub, only the ratios matter)
 const IMG_START = [0.7, 2.0, 3.0]
 
 export default function HeroReveal() {
@@ -67,7 +67,7 @@ export default function HeroReveal() {
       const rigs = gsap.utils.toArray<HTMLElement>('.fi-rig', section)
 
       if (reduced) {
-        // reduced-motion fallback: no pin, no smear, no scrub — everything
+        // reduced-motion fallback: no pin, no smear, no scrub, everything
         // simply fades/slides in once as the section scrolls into view
         gsap.set(section.querySelectorAll('.fi-red, .fi-cyan'), { opacity: 0 })
         gsap.from(chars, {
@@ -126,7 +126,7 @@ export default function HeroReveal() {
         tl.addLabel(label, IMG_START[i])
 
         if (shot.mid) {
-          // one continuous scrubbed tween through the thumbnail stage — the
+          // one continuous scrubbed tween through the thumbnail stage, the
           // position, scale and (implicitly) bracket geometry interpolate
           // together, never as two separate animations
           tl.to(
@@ -155,7 +155,7 @@ export default function HeroReveal() {
           tl.to(rig, { x: 0, y: 0, scale: 1, duration: dur }, label)
         }
 
-        // focus lock: brackets pop around the shot right as it arrives —
+        // focus lock: brackets pop around the shot right as it arrives,
         // a slight overshoot-in, settle, like a camera finding focus
         tl.to(
           rig.querySelectorAll('.fi-bk'),
@@ -173,12 +173,12 @@ export default function HeroReveal() {
       tl.addLabel('subtitleIn', IMG_START[2] + 1.5)
         .to('.hr-subtitle', { opacity: 1, y: 0, duration: 0.7 }, 'subtitleIn')
         // settle beat: dead scroll at the end so the unpin releases from a
-        // fully-resolved frame — no snap when normal scrolling resumes
+        // fully-resolved frame, no snap when normal scrolling resumes
         .to({}, { duration: 0.5 })
 
       // ── velocity-proportional chromatic aberration ──
       // Every frame, each rig's red/cyan channels are offset by how fast the
-      // rig moved THIS frame (smoothed) — a real motion smear that trails
+      // rig moved THIS frame (smoothed), a real motion smear that trails
       // during travel and converges to zero as the shot settles.
       const split = rigs.map((rig) => ({
         rig,
@@ -215,23 +215,23 @@ export default function HeroReveal() {
       className="relative z-10 bg-ink text-cream"
     >
       <div className="relative h-screen overflow-hidden">
-        {/* the headline — BACKGROUND layer, everything else stacks on top */}
+        {/* the headline, BACKGROUND layer, everything else stacks on top */}
         <h2 className="poster pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center text-[19vw] leading-none tracking-[0.01em]">
           <RevealText text="OUR WORK" />
         </h2>
 
-        {/* the shots — z-10, layered over the type */}
+        {/* the shots, z-10, layered over the type */}
         {SHOTS.map((shot) => (
           <FramedImage key={shot.src} shot={shot} />
         ))}
 
-        {/* subtitle — fades in last, also on top of the background text */}
+        {/* subtitle, fades in last, also on top of the background text */}
         <p className="hr-subtitle absolute inset-x-0 bottom-[13%] z-20 mx-auto max-w-xl px-6 text-center font-sans text-base text-cream/70 md:text-xl">
-          A selection of client work &mdash; taken from an empty folder to a
+          Client work, taken from an empty folder to a
           live, working product.
         </p>
 
-        {/* pinned side tab — sits still on the right edge for the whole ride */}
+        {/* pinned side tab, sits still on the right edge for the whole ride */}
         <div className="absolute right-0 top-1/2 z-30 flex -translate-y-1/2 flex-col items-center gap-5 bg-cream px-2.5 pb-5 pt-3 text-ink">
           <span className="font-display text-lg font-black leading-none">W.</span>
           <span

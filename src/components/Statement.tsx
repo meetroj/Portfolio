@@ -105,7 +105,7 @@ export default function Statement() {
   // STRUCTURAL COLLAPSE: every letter is a physics body from the start, frozen
   // (static) in place so the text holds. The chosen letters are released first
   // and fall; as a falling letter STRIKES a still-standing one, that letter is
-  // knocked loose too — a real chain reaction, not letters passing through text.
+  // knocked loose too, a real chain reaction, not letters passing through text.
   useEffect(() => {
     if (!physics) return
     const stage = stageRef.current
@@ -130,7 +130,7 @@ export default function Statement() {
     const spawnByGi: Record<number, Spawn> = {}
     spawn.forEach((s) => (spawnByGi[s.gi] = s))
 
-    // x extents — used for the sideways topple (left half → left, right → right)
+    // x extents, used for the sideways topple (left half → left, right → right)
     const centers = spawn.map((s) => s.x + s.w / 2)
     const minX = Math.min(...centers)
     const maxX = Math.max(...centers)
@@ -139,11 +139,11 @@ export default function Statement() {
     const NUM_COLS = 14
     const STEP = 120 // ms between each column as the break rolls inward
 
-    // The CHOSEN letters — D, T of DEVELOPMENT · I(is) · T(just) · W(writing) ·
-    // E(code,) — snap off FIRST, all together and fast. Every OTHER letter then
+    // The CHOSEN letters, D, T of DEVELOPMENT · I(is) · T(just) · W(writing) ·
+    // E(code,), snap off FIRST, all together and fast. Every OTHER letter then
     // caves in slowly after them (both-sides columns inward, centre slowest).
     const CHOSEN = new Set([0, 10, 11, 19, 20, 30])
-    const LEAD = 450 // ms — how long the rest wait before they start collapsing
+    const LEAD = 450 // ms, how long the rest wait before they start collapsing
     const fallTime: Record<number, number> = {}
     for (const s of spawn) {
       if (CHOSEN.has(s.gi)) {
@@ -162,7 +162,7 @@ export default function Statement() {
     // frozen letter is an invisible collider whose TEXT stays visible; releasing
     // it (setStatic false) drops it, hides the text and shows the driven glyph.
     // Bodies are a bit smaller than the letter cell, so there are gaps between
-    // neighbours — nothing collides until a letter actually moves.
+    // neighbours, nothing collides until a letter actually moves.
     type LetterBody = Matter.Body & { gi?: number }
     const bodyByGi: Record<number, LetterBody> = {}
     for (const s of spawn) {
@@ -174,7 +174,7 @@ export default function Statement() {
         { restitution: 0.2, friction: 0.6, frictionAir: 0.02 },
       ) as LetterBody
       // freeze via setStatic (NOT the isStatic option) so the body records its
-      // real mass — otherwise setStatic(false) later leaves it with ∞ mass and
+      // real mass, otherwise setStatic(false) later leaves it with ∞ mass and
       // it never falls.
       Body.setStatic(body, true)
       body.gi = s.gi
@@ -228,12 +228,12 @@ export default function Statement() {
 
     const REPEL_R = 180 // px radius the cursor pushes letters within
     const REPEL_K = 0.007 // soft push strength (anticipation zone)
-    const CORE_R = 78 // hard no-touch radius — the cursor can never enter this
+    const CORE_R = 78 // hard no-touch radius, the cursor can never enter this
 
     // Run the repel on EVERY physics tick (afterUpdate), not the RAF loop, so a
     // fast-FALLING letter is deflected/clamped the same step it moves. Because
     // this fires before the DOM sync reads positions, no letter is ever rendered
-    // inside the core — you can't touch one even while it's still falling.
+    // inside the core, you can't touch one even while it's still falling.
     const repel = () => {
       const rect = stage.getBoundingClientRect()
       const mx = pointer.current.x - rect.left // cursor in stage-local coords
@@ -249,7 +249,7 @@ export default function Statement() {
         const nx = dx / d
         const ny = dy / d
         if (d < CORE_R) {
-          // ease the letter out to the boundary but KEEP its sideways motion —
+          // ease the letter out to the boundary but KEEP its sideways motion,
           // only cancel the inward part and add a gentle outward drift, so it
           // slides away smoothly instead of snapping/flinging.
           Body.setPosition(body, { x: mx + nx * CORE_R, y: my + ny * CORE_R })
@@ -343,7 +343,7 @@ export default function Statement() {
           })}
         </motion.h2>
 
-        {/* physics letters — every letter, spawned where it sat, driven by Matter.js */}
+        {/* physics letters, every letter, spawned where it sat, driven by Matter.js */}
         {physics && (
           <div className="pointer-events-none absolute inset-0 z-10 font-display text-[10vw] font-black uppercase leading-none md:text-[6.5vw]">
             {spawnRef.current

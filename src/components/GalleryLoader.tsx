@@ -1,17 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
-const languages = [
-  { text: 'Experiencia', lang: 'es' },
-  { text: 'Expérience', lang: 'fr' },
-  { text: 'Esperienza', lang: 'it' },
-  { text: 'Erfahrung', lang: 'de' },
-  { text: 'Experiência', lang: 'pt' },
-  { text: 'अनुभव', lang: 'hi' },
-  { text: 'અનુભવ', lang: 'gu' },
-  { text: '経験', lang: 'ja' },
-  { text: 'Experience', lang: 'en' },
-]
+const word = 'Experience'
+const scrambleCharacters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 const ease = [0.76, 0, 0.24, 1] as const
 
 export default function GalleryLoader({ onReveal, onComplete }: {
@@ -24,6 +15,41 @@ export default function GalleryLoader({ onReveal, onComplete }: {
   const reduced = useReducedMotion()
   const complete = useRef(onComplete)
   const reveal = useRef(onReveal)
+  const wordRef = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    const element = wordRef.current
+    if (!element || reduced) return
+    const layers = element.querySelectorAll<HTMLElement>('[data-scramble-layer]')
+    let frame = 0
+    let lastUpdate = -Infinity
+    const started = performance.now()
+    const tick = (now: number) => {
+      const elapsed = now - started
+      // Resolve from left to right once, then leave the finished word readable.
+      if (elapsed >= 650 && now - lastUpdate >= 45) {
+        const resolved = Math.floor(Math.max(0, Math.min(1, (elapsed - 900) / 1000)) * word.length)
+        const text = Array.from(word, (letter, index) => index < resolved
+          ? letter
+          : scrambleCharacters[Math.floor(Math.random() * scrambleCharacters.length)]).join('')
+        layers.forEach(layer => { layer.textContent = text })
+        lastUpdate = now
+      }
+      const glitching = elapsed >= 1450 && elapsed < 1560
+      element.classList.toggle('is-glitching', glitching)
+      if (elapsed < 1950) frame = requestAnimationFrame(tick)
+      else {
+        layers.forEach(layer => { layer.textContent = word })
+        element.classList.remove('is-glitching')
+      }
+    }
+    frame = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(frame)
+      layers.forEach(layer => { layer.textContent = word })
+      element.classList.remove('is-glitching')
+    }
+  }, [reduced])
 
   useEffect(() => { complete.current = onComplete; reveal.current = onReveal }, [onComplete, onReveal])
 
@@ -54,22 +80,30 @@ export default function GalleryLoader({ onReveal, onComplete }: {
   // ensure a nested animation or page layout refresh cannot strand the overlay.
   useEffect(() => {
     if (!wiping) return
+    const element = wordRef.current
     const wipeDuration = reduced ? 150 : 900
+    const blackHold = reduced ? 0 : 250
     const exitDuration = reduced ? 200 : 950
+    // The final pulse belongs to the settled black screen, before it lifts away.
+    const glitchTimer = reduced ? undefined : window.setTimeout(() => {
+      element?.classList.add('is-glitching')
+    }, wipeDuration)
+    const glitchEndTimer = reduced ? undefined : window.setTimeout(() => {
+      element?.classList.remove('is-glitching')
+    }, wipeDuration + 140)
     const revealTimer = window.setTimeout(() => {
       setLeaving(true)
       reveal.current()
-    }, wipeDuration)
-    const completeTimer = window.setTimeout(() => complete.current(), wipeDuration + exitDuration + 100)
+    }, wipeDuration + blackHold)
+    const completeTimer = window.setTimeout(() => complete.current(), wipeDuration + blackHold + exitDuration + 100)
     return () => {
+      window.clearTimeout(glitchTimer)
+      window.clearTimeout(glitchEndTimer)
+      element?.classList.remove('is-glitching')
       window.clearTimeout(revealTimer)
       window.clearTimeout(completeTimer)
     }
   }, [wiping, reduced])
-
-  const language = progress === 100
-    ? languages[languages.length - 1]
-    : languages[Math.min(languages.length - 2, Math.floor(progress / 100 * (languages.length - 1)))]
 
   return (
     <div
@@ -96,20 +130,17 @@ export default function GalleryLoader({ onReveal, onComplete }: {
         </div>
         <motion.div
           className="experience-loader-subtitle-mask"
-          initial={{ opacity: 0, y: reduced ? 0 : 48 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={{ duration: reduced ? 0.1 : 0.6, delay: reduced ? 0 : 0.65, ease }}
         >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={language.lang}
-              lang={language.lang}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduced ? 0 : 0.07 }}
-            >{language.text}</motion.span>
-          </AnimatePresence>
+          <span className="experience-loader-word" lang="en" ref={wordRef}>
+            <span className="experience-loader-word-size">{word}</span>
+            <span className="experience-loader-word-text" data-scramble-layer>{word}</span>
+            {!reduced && [0, 1, 2].map(band => (
+              <span className={`experience-loader-glitch-band band-${band}`} data-scramble-layer key={band}>{word}</span>
+            ))}
+          </span>
         </motion.div>
       </div>
       <div className="experience-loader-progress" role="progressbar" aria-label="Loading" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>

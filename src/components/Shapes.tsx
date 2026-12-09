@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 
-/** Glossy black 4-point star with an iridescent edge — the hero accent shape. */
+/** Glossy black 4-point star with an iridescent edge, the hero accent shape. */
 export function Star({ className = '' }: { className?: string }) {
   return (
     <motion.svg

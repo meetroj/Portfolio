@@ -1,0 +1,41 @@
+import fs from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const pages=await(await fetch('http://127.0.0.1:9227/json')).json()
+const ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl)
+await new Promise(r=>ws.addEventListener('open',r,{once:true}))
+let id=0;const calls=new Map();const errors=[]
+ws.addEventListener('message',({data})=>{const m=JSON.parse(data);if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text);if(calls.has(m.id)){calls.get(m.id)(m.result);calls.delete(m.id)}})
+function send(method,params={}){const n=++id;return new Promise(resolve=>{calls.set(n,resolve);ws.send(JSON.stringify({id:n,method,params}))})}
+async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+
+await send('Runtime.enable')
+await send('Page.enable')
+await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1050,deviceScaleFactor:1,mobile:false})
+await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]})
+await send('Page.navigate',{url:'http://127.0.0.1:5182/'})
+for(let i=0;i<200;i++){await sleep(100);if(await evaluate("!!document.querySelector('.stack-grid')"))break}
+await evaluate("document.querySelector('#experience').scrollIntoView({behavior:'instant'});document.fonts.ready")
+await sleep(500)
+const desktop=await evaluate(`({count:document.querySelectorAll('.stack-cell').length,columns:getComputedStyle(document.querySelector('.stack-grid')).gridTemplateColumns.split(' ').length,bg:getComputedStyle(document.querySelector('#experience')).backgroundColor,overflow:document.documentElement.scrollWidth>innerWidth,photos:document.querySelectorAll('.stack-preview').length})`)
+console.log('Desktop',desktop)
+assert.equal(desktop.count,16)
+assert.equal(desktop.columns,4)
+assert.equal(desktop.bg,'rgb(26, 26, 24)')
+assert.equal(desktop.overflow,false)
+assert.equal(desktop.photos,0)
+await fs.writeFile('.tmp/stack-grid-desktop.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'))
+await evaluate("document.querySelector('.stack-cell').focus()")
+assert.equal(await evaluate("document.activeElement.classList.contains('stack-cell')"),true)
+await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+await evaluate("document.querySelector('#experience').scrollIntoView({behavior:'instant'})")
+await sleep(300)
+const mobile=await evaluate(`({columns:getComputedStyle(document.querySelector('.stack-grid')).gridTemplateColumns.split(' ').length,overflow:document.documentElement.scrollWidth>innerWidth,labels:[...document.querySelectorAll('.stack-wordmark')].every(e=>e.scrollWidth<=e.parentElement.clientWidth)})`)
+console.log('Mobile',mobile)
+assert.equal(mobile.columns,2)
+assert.equal(mobile.overflow,false)
+assert.equal(mobile.labels,true)
+await fs.writeFile('.tmp/stack-grid-mobile.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'))
+assert.equal(errors.length,0)
+console.log('Stack grid layout, missing-photo fallback, keyboard focus and responsive checks: PASS')
+ws.close()

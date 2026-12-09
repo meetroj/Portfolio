@@ -1,17 +1,17 @@
 import { forwardRef } from 'react'
 
 export type Experience = {
-  /** small-caps ordinal in the top-left — "ONE", "TWO", … */
+  /** small-caps ordinal in the top-left, "ONE", "TWO", … */
   index: string
-  /** top-right tag — "EXPERIENCE 01", … */
+  /** top-right tag, "EXPERIENCE 01", … */
   label: string
-  /** the body text of the card — used when `items` is absent */
+  /** the body text of the card, used when `items` is absent */
   quote?: string
   /** skill list rendered as rows; takes the place of `quote` when present */
   items?: string[]
-  /** bottom label — "PROJECT:", "ROLE:", … */
+  /** bottom label, "PROJECT:", "ROLE:", … */
   clientLabel: string
-  /** bottom value — company / project name */
+  /** bottom value, company / project name */
   client: string
   /** resting tilt of the card in the fan, degrees */
   rotation: number
@@ -32,7 +32,7 @@ function Diamond({ className }: { className: string }) {
 }
 
 /**
- * One paper card in the fan. Purely presentational — its transform (fan tilt,
+ * One paper card in the fan. Purely presentational, its transform (fan tilt,
  * offsets, entrance) is driven imperatively by GSAP in ExperienceSection, so
  * no transform classes may live here.
  */
@@ -58,7 +58,7 @@ const ExperienceCard = forwardRef<
         <span>{data.label}</span>
       </div>
 
-      {/* body — a skill list when `items` is given, otherwise the prose quote */}
+      {/* body, a skill list when `items` is given, otherwise the prose quote */}
       {data.items ? (
         <ul className="mt-5 flex flex-col">
           {data.items.map((it, i) => (

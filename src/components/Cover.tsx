@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import type { CSSProperties } from 'react'
 
-/** Pressed onto the wall — settles into place. No bounce, no float. */
+/** Pressed onto the wall, settles into place. No bounce, no float. */
 const press = (delay: number) => ({
   initial: { opacity: 0, scale: 0.95 },
   animate: { opacity: 1, scale: 1 },
@@ -62,7 +62,7 @@ function Note({
   title: string
   body: string
   color: string
-  /** hard-capped at ±2° — pinned paper, not a tossed card */
+  /** hard-capped at ±2°, pinned paper, not a tossed card */
   rotate: number
   place: CSSProperties
   pin?: number
@@ -83,7 +83,7 @@ function Note({
   )
 }
 
-/** PORTFOLIO cover — a mood board photographed on a studio wall. */
+/** PORTFOLIO cover, a mood board photographed on a studio wall. */
 export default function Cover({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const t = window.setTimeout(onDone, 4200)
@@ -104,7 +104,7 @@ export default function Cover({ onDone }: { onDone: () => void }) {
       transition={{ duration: 0.5 }}
       className="fixed inset-0 z-[110] overflow-hidden bg-cream text-ink"
     >
-      {/* construction grid — fine 40px rules, heavier every 200px */}
+      {/* construction grid, fine 40px rules, heavier every 200px */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
@@ -116,7 +116,7 @@ export default function Cover({ onDone }: { onDone: () => void }) {
 
       {/* ══ THE TYPE ══
           NOT centred. PORT is pulled off the LEFT edge, FOLIO is shoved right and
-          runs off the RIGHT edge — both lines are cropped by the viewport and the
+          runs off the RIGHT edge, both lines are cropped by the viewport and the
           rows crush into each other. This is the poster; everything else annotates it. */}
       <div className="absolute inset-0 z-10 flex flex-col justify-center">
         <motion.span
@@ -136,7 +136,7 @@ export default function Cover({ onDone }: { onDone: () => void }) {
           style={{
             ...line,
             marginLeft: '16vw',
-            // the rows overlap heavily — FOLIO rides up into PORT's baseline
+            // the rows overlap heavily, FOLIO rides up into PORT's baseline
             marginTop: '-6vw',
           }}
         >
@@ -286,7 +286,7 @@ export default function Cover({ onDone }: { onDone: () => void }) {
         }}
       />
 
-      {/* ambient wall shading — light falls from the upper-left, so the lower-right
+      {/* ambient wall shading, light falls from the upper-left, so the lower-right
           corner sinks. The fibre grain itself is global, on body::before. */}
       <div
         className="pointer-events-none absolute inset-0 z-50"

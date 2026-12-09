@@ -32,10 +32,10 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="relative z-10 flex flex-col justify-start overflow-hidden bg-cream pb-2 text-ink"
+      className="contact-section relative z-10 flex flex-col justify-start overflow-hidden bg-cream text-ink"
     >
       {/* ── top row: socials · write-to ── */}
-      <div className="grid grid-cols-1 gap-12 px-6 pt-64 md:grid-cols-2 md:px-10 md:pt-72">
+      <div className="contact-details grid grid-cols-1 md:grid-cols-2">
         {/* socials */}
         <motion.div
           custom={0}
@@ -77,16 +77,16 @@ export default function Contact() {
           <p className="font-mono text-xs tracking-[0.25em] text-ink/60">WRITE TO</p>
           <a
             href="mailto:meetroj441@gmail.com"
-            className="group relative mt-3 inline-block font-display text-2xl font-medium md:text-4xl"
+            className="contact-email group relative mt-3 inline-block font-display font-medium"
           >
             meetroj441@gmail.com
             <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-ink transition-transform duration-300 ease-out group-hover:scale-x-100" />
           </a>
 
-          <div className="mt-10 font-mono text-xs leading-relaxed text-ink/70">
+          <div className="contact-location font-mono text-xs leading-relaxed text-ink/70">
             <p className="mb-2 font-semibold tracking-[0.2em] text-ink">INDORE, INDIA</p>
             <p>Available for freelance</p>
-            <p>&amp; full-time work — remote.</p>
+            <p>&amp; full-time remote work.</p>
           </div>
         </motion.div>
       </div>
@@ -97,12 +97,12 @@ export default function Contact() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-none mt-14 flex items-baseline justify-center leading-none md:mt-14"
+        className="contact-callout pointer-events-none flex items-baseline justify-center leading-none"
       >
-        <span className="font-display text-[19vw] font-black lowercase tracking-tight">
+        <span className="font-display font-black lowercase tracking-tight">
           let&rsquo;s
         </span>
-        <span className="font-display text-[19vw] font-thin lowercase italic tracking-tight">
+        <span className="font-display font-thin lowercase italic tracking-tight">
           talk
         </span>
       </motion.h2>

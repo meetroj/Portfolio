@@ -1,7 +1,7 @@
 import { useReducedMotion } from 'framer-motion'
 
 /**
- * Time-driven infinite marquee — completely decoupled from scroll. Two copies
+ * Time-driven infinite marquee, completely decoupled from scroll. Two copies
  * of the same content sit side by side on a flex row and the row slides
  * translateX(0) → translateX(-50%) on a linear CSS keyframe loop, so the reset
  * is seamless (the second copy is exactly where the first one started).
@@ -17,7 +17,7 @@ export default function MarqueeText({
   text: string
   /** seconds for one full loop (one half-width of travel) */
   speed?: number
-  /** typography/colour of the word — size, font, colour live at the call site */
+  /** typography/colour of the word, size, font, colour live at the call site */
   className?: string
 }) {
   const reduced = useReducedMotion()
@@ -34,7 +34,7 @@ export default function MarqueeText({
   }
 
   // each copy repeats the word a few times so one copy is always wider than
-  // any viewport — the -50% jump then lands on identical pixels
+  // any viewport, the -50% jump then lands on identical pixels
   const copy = (
     <div className="flex w-max shrink-0 items-center">
       {Array.from({ length: 3 }).map((_, i) => (

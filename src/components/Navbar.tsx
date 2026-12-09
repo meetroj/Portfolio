@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import BrandLogo from './BrandLogo'
+import { motion, useReducedMotion } from 'framer-motion'
 
 const links = [
   { label: 'About', href: '#myself' },
@@ -26,8 +27,25 @@ function LinkLetters({ label }: { label: string }) {
 export default function Navbar() {
   const [collapsed, setCollapsed] = useState(false)
   const [open, setOpen] = useState(false)
+  const [hovered, setHovered] = useState(false)
   const [nameVisible, setNameVisible] = useState(false)
   const lastScroll = useRef(0)
+  const reducedMotion = useReducedMotion()
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
+  const compact = collapsed && !open && !hovered
+  const desktop = viewportWidth >= 768
+  const capWidth = desktop ? Math.min(420, viewportWidth) / viewportWidth : 1
+  const left = (1 - capWidth) / 2
+  const right = 1 - left
+  const bottom = desktop ? 52 / 76 : 1
+  const compactPath = `M${left} 0H${right}V0H${right}C${right - capWidth * .167} 0 ${right - capWidth * .167} ${bottom} ${right - capWidth * .286} ${bottom}H${left + capWidth * .286}C${left + capWidth * .167} ${bottom} ${left + capWidth * .167} 0 ${left} 0H${left}Z`
+  const expandedPath = 'M0 0H1V.364H.867C.83 .364 .836 1 .7875 1H.2125C.164 1 .17 .364 .133 .364H0Z'
+
+  useEffect(() => {
+    const resize = () => setViewportWidth(window.innerWidth)
+    window.addEventListener('resize', resize)
+    return () => window.removeEventListener('resize', resize)
+  }, [])
 
   useEffect(() => {
     lastScroll.current = window.scrollY
@@ -57,6 +75,7 @@ export default function Navbar() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        setHovered(false)
         setOpen(false)
         setNameVisible(false)
       }
@@ -66,20 +85,28 @@ export default function Navbar() {
   }, [])
 
   const closeMenu = () => {
+    setHovered(false)
     setOpen(false)
     setNameVisible(false)
   }
 
   return (
-    <header className={`site-header ${collapsed && !open ? 'is-collapsed' : ''} ${open ? 'is-open' : ''} ${nameVisible ? 'shows-name' : ''}`}>
-      <div className="header-shell">
+    <header className={`site-header ${compact ? 'is-collapsed' : ''} ${open ? 'is-open' : ''} ${nameVisible ? 'shows-name' : ''}`}>
+      <div
+        className="header-shell"
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse' && window.matchMedia('(min-width: 768px) and (hover: hover)').matches) setHovered(true)
+        }}
+        onPointerLeave={() => { setHovered(false); setNameVisible(false) }}
+      >
         <svg className="header-clip-definitions" width="0" height="0" aria-hidden="true">
           <defs>
-            <clipPath id="header-glass-wide" clipPathUnits="objectBoundingBox">
-              <path d="M0 0H1V.364H.867C.83 .364 .836 1 .7875 1H.2125C.164 1 .17 .364 .133 .364H0Z" />
-            </clipPath>
-            <clipPath id="header-glass-compact" clipPathUnits="objectBoundingBox">
-              <path d="M0 0H1C.833 0 .833 1 .714 1H.286C.167 1 .167 0 0 0Z" />
+            <clipPath id="header-glass" clipPathUnits="objectBoundingBox">
+              <motion.path
+                initial={false}
+                animate={{ d: compact ? compactPath : expandedPath }}
+                transition={{ duration: reducedMotion ? 0 : 0.55, ease: [0.22, 1, 0.36, 1] }}
+              />
             </clipPath>
           </defs>
         </svg>
@@ -91,7 +118,7 @@ export default function Navbar() {
           <a
             href="#home"
             className="header-wordmark"
-            aria-label="Meet Roj — home"
+            aria-label="Meet Roj home"
             onMouseEnter={() => setNameVisible(true)}
             onMouseLeave={() => setNameVisible(false)}
             onFocus={() => setNameVisible(true)}
@@ -99,7 +126,7 @@ export default function Navbar() {
             onClick={closeMenu}
           >
             <span className="wordmark-initials" aria-hidden="true"><BrandLogo /></span>
-            <span className="wordmark-name" aria-hidden="true">Meet Roj</span>
+            <span className="wordmark-name" aria-hidden="true">Meet Røj</span>
           </a>
           <div className="header-links header-links-right">
             {links.slice(2).map(link => <a key={link.href} href={link.href} aria-label={link.label} onClick={closeMenu}><LinkLetters label={link.label} /></a>)}
@@ -108,7 +135,7 @@ export default function Navbar() {
         <button
           className="header-menu-toggle"
           aria-label={open ? 'Close navigation' : 'Open navigation'}
-          aria-expanded={open}
+          aria-expanded={open || hovered}
           aria-controls="main-navigation"
           onClick={() => setOpen(value => !value)}
         >

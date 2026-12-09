@@ -1,5 +1,5 @@
 /* Archivo is a VARIABLE font with a width axis (wdth 62–125). Pulling the full
-   axis lets us set wdth:125 / wght:900 for the poster face — a wide, geometric
+   axis lets us set wdth:125 / wght:900 for the poster face, a wide, geometric
    black, the free stand-in for Monument Extended Black. Anton is condensed and
    was pulling the wordmark the wrong way. */
 @import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,100..900&family=Caveat:wght@500;600;700&family=Montserrat:wght@100;200;300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
@@ -27,7 +27,7 @@
   text-transform: uppercase;
 }
 
-/* paper grain over the ENTIRE site — the wall the whole thing is printed on */
+/* paper grain over the ENTIRE site, the wall the whole thing is printed on */
 body::before {
   content: '';
   position: fixed;
@@ -98,7 +98,7 @@ body {
     transform: translateX(6px);
   }
 }
-/* mobile type marquee — content is doubled, so -50% loops seamlessly */
+/* mobile type marquee, content is doubled, so -50% loops seamlessly */
 @keyframes ow-marquee {
   from {
     transform: translateX(0);
@@ -108,7 +108,7 @@ body {
   }
 }
 
-/* Lenis smooth-scroll plumbing — neutralises the html smooth-behavior while
+/* Lenis smooth-scroll plumbing, neutralises the html smooth-behavior while
    Lenis is driving, so programmatic scrolls don't fight it */
 html.lenis,
 html.lenis body {
@@ -133,6 +133,7 @@ html.lenis body {
 }
 .header-shell {
   position: relative;
+  pointer-events: auto;
   width: 100%;
   height: 76px;
   transition: width 550ms cubic-bezier(.22, 1, .36, 1), height 550ms cubic-bezier(.22, 1, .36, 1);
@@ -142,8 +143,11 @@ html.lenis body {
   position: absolute;
   inset: 0;
   background: #050505;
-  clip-path: url(#header-glass-wide);
+  clip-path: url(#header-glass);
   pointer-events: auto;
+}
+@media (min-width: 768px) {
+  .header-shape { position: fixed; inset: 0 0 auto; width: 100%; height: 76px; }
 }
 .header-navigation {
   position: relative;
@@ -245,11 +249,12 @@ html.lenis body {
 .brand-logo { display: block; width: 100%; height: 100%; }
 .wordmark-initials .brand-logo { width: 68px; height: 44px; }
 .header-wordmark .wordmark-name { font-family: var(--font-poster); font-variation-settings: 'wdth' 110, 'wght' 800; font-size: 29px; font-weight: 800; letter-spacing: -.04em; }
-.wordmark-name { opacity: 0; transform: translateY(10px) scaleX(.85); }
+.header-wordmark .wordmark-initials { transition: opacity 140ms 140ms, transform 280ms cubic-bezier(.22, 1, .36, 1); }
+.header-wordmark .wordmark-name { opacity: 0; visibility: hidden; transform: translateY(10px) scaleX(.85); transition: opacity 140ms, transform 280ms cubic-bezier(.22, 1, .36, 1), visibility 0s 140ms; }
 .shows-name .header-navigation { grid-template-columns: minmax(0, 1fr) 230px minmax(0, 1fr); width: min(740px, 94%); }
 .shows-name .header-wordmark { width: 230px; }
-.shows-name .wordmark-initials { opacity: 0; transform: translateY(-10px); }
-.shows-name .wordmark-name { opacity: 1; transform: translateY(0) scaleX(1); }
+.shows-name .header-wordmark .wordmark-initials { opacity: 0; transform: translateY(-10px); transition-delay: 0s; }
+.shows-name .header-wordmark .wordmark-name { opacity: 1; visibility: visible; transform: translateY(0) scaleX(1); transition-delay: 140ms; }
 .header-menu-toggle {
   position: absolute;
   top: 5px;
@@ -274,9 +279,6 @@ html.lenis body {
 .header-menu-toggle span { width: 28px; height: 1.5px; background: currentColor; transition: transform 250ms, opacity 250ms; }
 .header-menu-toggle span:nth-child(2) { width: 36px; }
 .is-collapsed .header-shell { width: min(420px, 100%); height: 52px; }
-.is-collapsed .header-shape {
-  clip-path: url(#header-glass-compact);
-}
 .is-collapsed .header-navigation { opacity: 0; visibility: hidden; }
 .is-collapsed .header-navigation a { pointer-events: none; }
 .is-collapsed .header-menu-toggle { opacity: 1; visibility: visible; }
@@ -363,7 +365,20 @@ html.lenis body {
   font-size: clamp(30px, 3.6vw, 68px);
   line-height: 1.45;
 }
-.experience-loader-subtitle-mask span { display: block; text-align: center; }
+.experience-loader-word { position: relative; display: inline-block; padding-inline: .12em; white-space: nowrap; text-align: center; }
+.experience-loader-word-size { visibility: hidden; }
+.experience-loader-word-text,
+.experience-loader-glitch-band { position: absolute; inset: 0; }
+.experience-loader-glitch-band { visibility: hidden; pointer-events: none; }
+.experience-loader-glitch-band.band-0 { clip-path: inset(18% 0 68%); transform: translate3d(-3px, 0, 0); }
+.experience-loader-glitch-band.band-1 { clip-path: inset(46% 0 43%); transform: translate3d(4px, 0, 0); }
+.experience-loader-glitch-band.band-2 { clip-path: inset(70% 0 18%); transform: translate3d(-2px, 0, 0); }
+.experience-loader-word.is-glitching .experience-loader-word-text { clip-path: polygon(0 0, 100% 0, 100% 18%, 0 18%, 0 32%, 100% 32%, 100% 46%, 0 46%, 0 57%, 100% 57%, 100% 70%, 0 70%, 0 82%, 100% 82%, 100% 100%, 0 100%); }
+.experience-loader-word.is-glitching .experience-loader-glitch-band { visibility: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .experience-loader-glitch-band { display: none; }
+  .experience-loader-word.is-glitching .experience-loader-word-text { clip-path: none; }
+}
 .experience-loader-progress {
   position: absolute;
   inset-inline: 0;
@@ -392,7 +407,18 @@ html.lenis body {
   .experience-loader.is-leaving { animation: none; opacity: 0; }
 }
 
-/* Signature footage sits behind the name and holds its final frame. */
-.signature-footer { isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(220px, 30vw, 520px); padding-top: 32px; }
-.footer-signature-layer { position: absolute; inset: 0; z-index: 0; opacity: .38; mix-blend-mode: screen; pointer-events: none; }
-.footer-signature-layer video { display: block; width: auto; max-width: 100%; height: 100%; margin-inline: auto; object-fit: contain; mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent); }
+/* Keep contact details and both headlines together at the end of the page. */
+.contact-footer { display: flex; flex-direction: column; min-height: 100svh; }
+.contact-section { flex: 1; min-height: 66svh; padding: clamp(84px, 10svh, 112px) 0 12px; }
+.contact-details { flex-shrink: 0; gap: 32px; padding-inline: clamp(24px, 2.1vw, 40px); }
+.contact-email { font-size: clamp(22px, min(2.2vw, 4svh), 42px); }
+.contact-location { margin-top: clamp(16px, 2.5svh, 28px); }
+.contact-callout { flex-shrink: 0; margin-top: auto; padding-top: clamp(16px, 3svh, 40px); font-size: min(19vw, 26svh); }
+.site-footer { isolation: isolate; display: flex; flex-shrink: 0; align-items: center; padding-block: clamp(8px, 1svh, 12px); }
+.footer-name { font-size: min(17vw, 25svh); }
+@media (max-width: 767px) {
+  .contact-section { min-height: 80svh; padding-top: 96px; }
+  .contact-email { font-size: clamp(20px, 5.6vw, 30px); }
+  .contact-callout { font-size: 19vw; padding-top: 32px; }
+  .footer-name { font-size: 17vw; }
+}

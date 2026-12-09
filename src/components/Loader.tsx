@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
-/** The icons in /public/icon — shown one by one as the bar fills. */
+/** The icons in /public/icon, shown one by one as the bar fills. */
 const ICONS = [
   '/icon/interface-content-file--empty-common-file--Streamline-Core.png',
   '/icon/computer-laptop--device-laptop-electronics-computer-notebook--Streamline-Core.png',
@@ -35,7 +35,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
     return () => cancelAnimationFrame(raf)
   }, [onDone])
 
-  // which icon to show — advances one by one as the bar fills
+  // which icon to show, advances one by one as the bar fills
   const iconIndex = Math.min(ICONS.length - 1, Math.floor((pct / 100) * ICONS.length))
   const ticks = Array.from({ length: 101 })
 
@@ -47,7 +47,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
     >
       {/* centre: reticle brackets open FIRST, then the icons appear inside */}
       <div className="relative h-48 w-48 md:h-56 md:w-56">
-        {/* brackets — open from the centre outward */}
+        {/* brackets, open from the centre outward */}
         <motion.span
           initial={{ opacity: 0, scale: 0.35 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -58,7 +58,7 @@ export default function Loader({ onDone }: { onDone: () => void }) {
           <span className="absolute bottom-0 right-0 h-7 w-7 border-b-2 border-r-2 border-cream/70" />
         </motion.span>
 
-        {/* icons — fade in only after the brackets have opened */}
+        {/* icons, fade in only after the brackets have opened */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
