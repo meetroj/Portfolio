@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 const word = 'Experience'
 const scrambleCharacters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
 const ease = [0.76, 0, 0.24, 1] as const
+const loaderTiming = { scrambleStart: 650, resolveStart: 900, settle: 3100, hold: 300 }
 
 export default function GalleryLoader({ onReveal, onComplete }: {
   onReveal: () => void
@@ -27,8 +28,9 @@ export default function GalleryLoader({ onReveal, onComplete }: {
     const tick = (now: number) => {
       const elapsed = now - started
       // Resolve from left to right once, then leave the finished word readable.
-      if (elapsed >= 650 && now - lastUpdate >= 45) {
-        const resolved = Math.floor(Math.max(0, Math.min(1, (elapsed - 900) / 1000)) * word.length)
+      if (elapsed >= loaderTiming.scrambleStart && now - lastUpdate >= 45) {
+        const resolved = Math.floor(Math.max(0, Math.min(1,
+          (elapsed - loaderTiming.resolveStart) / (loaderTiming.settle - loaderTiming.resolveStart))) * word.length)
         const text = Array.from(word, (letter, index) => index < resolved
           ? letter
           : scrambleCharacters[Math.floor(Math.random() * scrambleCharacters.length)]).join('')
@@ -37,7 +39,7 @@ export default function GalleryLoader({ onReveal, onComplete }: {
       }
       const glitching = elapsed >= 1450 && elapsed < 1560
       element.classList.toggle('is-glitching', glitching)
-      if (elapsed < 1950) frame = requestAnimationFrame(tick)
+      if (elapsed < loaderTiming.settle) frame = requestAnimationFrame(tick)
       else {
         layers.forEach(layer => { layer.textContent = word })
         element.classList.remove('is-glitching')
@@ -60,12 +62,12 @@ export default function GalleryLoader({ onReveal, onComplete }: {
     let frame = 0
     const started = performance.now()
     const leadIn = reduced ? 100 : 1000
-    const duration = reduced ? 600 : 2100
-    const hold = reduced ? 150 : 300
+    const duration = reduced ? 600 : loaderTiming.settle - leadIn
+    const hold = reduced ? 150 : loaderTiming.hold
     const tick = (now: number) => {
       const elapsed = now - started
       const fraction = Math.max(0, Math.min(1, (elapsed - leadIn) / duration))
-      setProgress(Math.round(fraction * 100))
+      setProgress(Math.floor(fraction * 100))
       if (elapsed >= leadIn + duration + hold) setWiping(true)
       else frame = requestAnimationFrame(tick)
     }

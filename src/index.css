@@ -310,9 +310,6 @@ html.lenis body {
   .site-header *, .site-header *::before { transition: none !important; animation: none !important; }
 }
 
-/* Keep the dark sections lighter than the near-black glass navigation. */
-#myself, #experience { background-color: #111111; }
-
 /* Typographic intro, followed by a curved black curtain and hero reveal. */
 .experience-loader {
   position: fixed;
@@ -327,7 +324,7 @@ html.lenis body {
   left: -10%;
   width: 120%;
   height: 140vh;
-  background: #050505;
+  background: var(--color-ink);
   border-radius: 50% 50% 50% 50% / 12% 12% 12% 12%;
   will-change: transform;
 }
@@ -408,13 +405,21 @@ html.lenis body {
 }
 
 /* Keep contact details and both headlines together at the end of the page. */
-.contact-footer { display: flex; flex-direction: column; min-height: 100svh; }
+.contact-footer { display: flex; flex-direction: column; min-height: 100svh; background: var(--color-cream); }
 .contact-section { flex: 1; min-height: 66svh; padding: clamp(84px, 10svh, 112px) 0 12px; }
 .contact-details { flex-shrink: 0; gap: 32px; padding-inline: clamp(24px, 2.1vw, 40px); }
 .contact-email { font-size: clamp(22px, min(2.2vw, 4svh), 42px); }
 .contact-location { margin-top: clamp(16px, 2.5svh, 28px); }
 .contact-callout { flex-shrink: 0; margin-top: auto; padding-top: clamp(16px, 3svh, 40px); font-size: min(19vw, 26svh); }
-.site-footer { isolation: isolate; display: flex; flex-shrink: 0; align-items: center; padding-block: clamp(8px, 1svh, 12px); }
+.site-footer {
+  isolation: isolate;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding-block: clamp(8px, 1svh, 12px);
+  margin-top: -8px;
+  border-radius: clamp(24px, 2.5vw, 48px) clamp(24px, 2.5vw, 48px) 0 0;
+}
 .footer-name { font-size: min(17vw, 25svh); }
 @media (max-width: 767px) {
   .contact-section { min-height: 80svh; padding-top: 96px; }

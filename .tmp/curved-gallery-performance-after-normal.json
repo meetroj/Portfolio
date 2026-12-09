@@ -1,0 +1,12 @@
+{
+  "samples": 120,
+  "meanFrameMs": 56.6874999999255,
+  "p95FrameMs": 83.39999999999964,
+  "over33ms": 114,
+  "stripCount": 0,
+  "cardCount": 3,
+  "TaskDurationMs": 1281.099,
+  "RecalcStyleDurationMs": 116.187,
+  "LayoutDurationMs": 75.782,
+  "ScriptDurationMs": 427.687
+}

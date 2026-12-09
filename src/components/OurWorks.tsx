@@ -3,15 +3,15 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from 'framer-motion'
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion'
 import { createPortal } from 'react-dom'
 import { SiApple, SiGoogleplay } from 'react-icons/si'
+import CurvedProjectMedia from './CurvedProjectMedia'
 import './OurWorks.css'
 
 export type WorkProject = {
@@ -27,7 +27,7 @@ export type WorkVideo = { id: string; title: string; year: string; src: string }
 type GalleryProject = WorkProject & { video?: string }
 
 const DEFAULT_PROJECTS: WorkProject[] = [
-  { id: 'creasume', title: 'Creasume', client: 'Creator platform', image: '/work/creasume.jpg', video: '/projects/Creasume-Spatial-Showcase (1).mp4', url: 'https://creasume.com' },
+  { id: 'creasume', title: 'Creasume', client: 'Creator platform', image: '/work/creasume.jpg', video: '/projects/Creasume-Website-Editorial-Cut.mp4', url: 'https://creasume.com' },
   { id: 'shandeep', title: 'ShanDeep', client: 'Search to tender', image: '/work/shandeep.jpg', video: '/projects/ShanDeep-Search-to-Tender.mp4', url: 'https://www.procure-brain.in/' },
   { id: 'ugcad', title: 'UGCad', client: 'UGC marketplace', image: '/work/ugcad.jpg', video: '/projects/UGCad-Website-Interaction-Cut.mp4', url: 'https://ugcad.io/' },
   { id: 'homingo-customer-pro', title: 'Homingo App', client: 'Customer and professional apps', image: '/work/homingo-customer-pro.jpg', video: '/projects/Homingo-Customer-and-Pro.mp4', stores: { googlePlay: 'https://play.google.com/store/apps/details?id=com.homingo&hl=en_IN', appStore: 'https://apps.apple.com/in/app/homingo/id6807281603' } },
@@ -41,6 +41,7 @@ const DEFAULT_PROJECTS: WorkProject[] = [
 const DEFAULT_VIDEOS: WorkVideo[] = []
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 const distance = (index: number, position: number) => index - position
+const wrapIndex = (index: number, total: number) => ((index % total) + total) % total
 
 function ProjectTitle({ title }: { title: string }) {
   return <>{Array.from(title).map((letter, index) => letter.toLowerCase() === 'o'
@@ -101,47 +102,41 @@ function StoreChooser({ project, close }: { project: WorkProject; close: () => v
   )
 }
 
-const GalleryCard = memo(function GalleryCard({ project, index, total, position, stride, active, settled, visible, reduced, select, chooseApp }: {
+const GalleryCard = memo(function GalleryCard({ project, index, total, position, bendPosition, stride, active, visible, reduced, select, chooseApp }: {
   project: GalleryProject
   index: number
   total: number
   position: MotionValue<number>
+  bendPosition: MotionValue<number>
   stride: number
   active: boolean
-  settled: boolean
   visible: boolean
   reduced: boolean
   select: (index: number) => void
   chooseApp: (project: WorkProject) => void
 }) {
   const video = useRef<HTMLVideoElement>(null)
-  const [paused, setPaused] = useState(false)
   const transform = useTransform(position, value => {
     const offset = total === 1 ? 0 : distance(index, value)
-    const lift = reduced ? 0 : -Math.min(Math.abs(offset), 1.5) * 12
-    const angle = reduced ? 0 : clamp(offset, -1.3, 1.3) * -18
-    return `translate3d(${offset * stride}px, ${lift}px, 0) rotateY(${angle}deg)`
+    return `translate3d(${offset * stride}px, 0, 0)`
   })
-  const videoVisible = !!project.video && active && settled
+  const videoVisible = !!project.video
 
   useEffect(() => {
     const element = video.current
     if (!element) return
-    let timer = 0
     const syncPlayback = () => {
-      window.clearTimeout(timer)
-      if (videoVisible && visible && !paused && !reduced && !document.hidden) {
-        timer = window.setTimeout(() => { element.play().catch(() => {}) }, 180)
+      if (videoVisible && visible && !reduced && !document.hidden) {
+        element.play().catch(() => {})
       } else element.pause()
     }
     syncPlayback()
     document.addEventListener('visibilitychange', syncPlayback)
     return () => {
-      window.clearTimeout(timer)
       element.pause()
       document.removeEventListener('visibilitychange', syncPlayback)
     }
-  }, [videoVisible, visible, paused, reduced])
+  }, [videoVisible, visible, reduced])
 
   return (
     <motion.div
@@ -149,9 +144,10 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
       style={{ transform, zIndex: active ? 20 : 10 }}
       role="group"
       aria-roledescription="slide"
-      aria-label={`${index + 1} of ${total}: ${project.title}`}
+      aria-label={`${wrapIndex(index, total) + 1} of ${total}: ${project.title}`}
       aria-hidden={!active}
     >
+      <div className="work-card-surface">
       <img
         className="work-card-poster"
         src={project.image}
@@ -159,7 +155,7 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
         draggable={false}
         decoding="async"
       />
-      {project.video && active && <video
+      {project.video && <video
         ref={video}
         className={`work-card-video${videoVisible ? ' is-visible' : ''}`}
         src={project.video}
@@ -170,16 +166,11 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
         preload="none"
         aria-label={`${project.title} project preview`}
       />}
-      {active && project.url && <a draggable={false} className="work-card-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.title}`}>
-        <span>View project <span aria-hidden="true">↗</span></span>
-      </a>}
-      {active && project.stores && <button className="work-app-trigger" onClick={() => chooseApp(project)} aria-label={`Choose a store for ${project.title}`} aria-haspopup="dialog">
-        View app <span aria-hidden="true">↗</span>
-      </button>}
+      <CurvedProjectMedia video={video} poster={project.image} index={index} position={position} bendPosition={bendPosition} stride={stride} enabled={!reduced} />
+      </div>
+      {active && project.url && <a draggable={false} className="work-card-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.title}`} />}
+      {active && project.stores && <button className="work-card-link" onClick={() => chooseApp(project)} aria-label={`Choose a store for ${project.title}`} aria-haspopup="dialog" />}
       {!active && <button className="work-card-select" tabIndex={-1} onClick={() => select(index)} aria-label={`Show ${project.title}`} />}
-      {active && project.video && <button className="work-video-toggle" onClick={() => setPaused(value => !value)} aria-label={paused ? 'Play preview' : 'Pause preview'}>
-        {paused ? 'Play' : 'Pause'} <span aria-hidden="true">{paused ? '▷' : 'Ⅱ'}</span>
-      </button>}
     </motion.div>
   )
 })
@@ -200,30 +191,21 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
   ], [projects, videos])
   const total = items.length
   const stage = useRef<HTMLDivElement>(null)
-  const track = useRef<HTMLDivElement>(null)
-  const gallery = useRef<HTMLDivElement>(null)
-  const geometry = useRef({ start: 0, travel: 0 })
   const position = useMotionValue(0)
+  const bendPosition = useSpring(position, { stiffness: 160, damping: 25, mass: 0.7 })
   const positionAnimation = useRef<{ stop: () => void } | null>(null)
+  const settleTimer = useRef(0)
   const target = useRef(0)
-  const scrollTarget = useRef(0)
   const activeRef = useRef(0)
-  const settledRef = useRef(true)
-  const gesture = useRef<{ id: number; x: number; y: number; position: number; time: number; dragging: boolean } | null>(null)
+  const gesture = useRef<{ id: number; x: number; y: number; position: number; lastX: number; lastTime: number; velocity: number; dragging: boolean } | null>(null)
   const suppressClickUntil = useRef(0)
   const reduced = !!useReducedMotion()
   const [height, setHeight] = useState(() => typeof window === 'undefined' ? 900 : window.innerHeight)
   const [width, setWidth] = useState(() => typeof window === 'undefined' ? 1440 : window.innerWidth)
   const [active, setActive] = useState(0)
-  const [settled, setSettled] = useState(true)
   const [visible, setVisible] = useState(false)
   const [dragging, setDragging] = useState(false)
-  const updateSettled = useCallback((value: boolean) => {
-    if (settledRef.current === value) return
-    settledRef.current = value
-    setSettled(value)
-  }, [])
-  const cardWidth = width < 640 ? Math.min(width * 0.78, Math.max(200, (height - 250) / 0.7)) : Math.min(width * 0.58, 1100, Math.max(320, (height - 250) / 0.565))
+  const cardWidth = width < 640 ? Math.min(width * 0.78, Math.max(200, (height - 220) / 0.7)) : Math.min(width * 0.52, 1000, Math.max(320, (height - 220) / 0.565))
   const stride = cardWidth + width * 0.035
   const renderRadius = Math.max(1, Math.floor((width + cardWidth) / (2 * stride) + 0.5))
 
@@ -239,88 +221,61 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
     return () => { resize.disconnect(); observer.disconnect(); window.removeEventListener('resize', onResize) }
   }, [])
 
-  // A native sticky gallery turns the page's vertical travel into slide travel.
-  // Its spacer contains one scroll interval per project, including the last one.
-  useLayoutEffect(() => {
-    const container = track.current
-    const pinned = gallery.current
-    if (!container || !pinned || total < 2) return
-    let frame = 0
-    const sync = () => {
-      frame = 0
-      if (gesture.current?.dragging) return
-      const { start, travel } = geometry.current
-      const value = clamp((window.scrollY - start) / travel * (total - 1), 0, total - 1)
-      if (Math.abs(value - scrollTarget.current) < 0.001) return
-      scrollTarget.current = value
-      target.current = Math.round(value)
-      positionAnimation.current?.stop()
-      position.set(value)
-    }
-    const measure = () => {
-      const galleryHeight = pinned.offsetHeight
-      const top = Math.max(80, (window.innerHeight - galleryHeight) / 2)
-      const travel = Math.max(440, window.innerHeight * 0.8) * (total - 1)
-      container.style.height = `${galleryHeight + travel}px`
-      container.style.setProperty('--work-pin-top', `${top}px`)
-      geometry.current = { start: container.getBoundingClientRect().top + window.scrollY - top, travel }
-      sync()
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(sync)
-    }
-    const observer = new ResizeObserver(measure)
-    observer.observe(pinned)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', measure)
-    measure()
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', measure)
-      cancelAnimationFrame(frame)
-    }
-  }, [total, cardWidth, reduced, position])
-
   useMotionValueEvent(position, 'change', value => {
-    const nearest = clamp(Math.round(value), 0, Math.max(0, total - 1))
+    const nearest = Math.round(value)
     if (activeRef.current !== nearest) {
       activeRef.current = nearest
       setActive(nearest)
     }
-    const isSettled = Math.abs(value - nearest) < 0.035
-    updateSettled(isSettled)
   })
 
   const settle = useCallback((next: number) => {
     if (!total) return
-    const bounded = clamp(next, 0, total - 1)
-    target.current = bounded
-    scrollTarget.current = bounded
-    updateSettled(false)
-    if (total > 1) {
-      const { start, travel } = geometry.current
-      // The pinned view stays in place while its page position catches up.
-      window.scrollTo({ top: start + bounded / (total - 1) * travel, behavior: 'instant' })
-    }
+    window.clearTimeout(settleTimer.current)
+    const destination = total === 1 ? 0 : next
+    target.current = destination
     positionAnimation.current?.stop()
     if (reduced) {
-      position.jump(bounded)
-      updateSettled(true)
+      position.jump(destination)
     } else {
-      positionAnimation.current = animate(position, bounded, {
+      positionAnimation.current = animate(position, destination, {
         duration: 0.45,
         ease: [0.22, 1, 0.36, 1],
-        onComplete: () => updateSettled(true),
       })
     }
-  }, [total, reduced, position, updateSettled])
+  }, [total, reduced, position])
 
-  useEffect(() => () => positionAnimation.current?.stop(), [])
+  useEffect(() => () => {
+    positionAnimation.current?.stop()
+    window.clearTimeout(settleTimer.current)
+  }, [])
+
+  useEffect(() => {
+    const element = stage.current
+    if (!element || total < 2) return
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || gesture.current) return
+      const horizontal = event.shiftKey ? event.deltaX || event.deltaY : event.deltaX
+      if (!horizontal || (!event.shiftKey && Math.abs(horizontal) <= Math.abs(event.deltaY))) return
+      event.preventDefault()
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? width : 1
+      positionAnimation.current?.stop()
+      // Follow the whole swipe and its native momentum, then complete the
+      // move to the nearest project once the gesture finishes.
+      position.set(position.get() + horizontal * unit * 0.85 / stride)
+      target.current = Math.round(position.get())
+      window.clearTimeout(settleTimer.current)
+      settleTimer.current = window.setTimeout(() => settle(Math.round(position.get())), 180)
+    }
+    element.addEventListener('wheel', onWheel, { passive: false })
+    return () => element.removeEventListener('wheel', onWheel)
+  }, [position, settle, stride, total, width])
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || total < 2 || (event.target as HTMLElement).closest('.work-video-toggle, .work-app-trigger')) return
-    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, position: position.get(), time: performance.now(), dragging: false }
+    if (event.button !== 0 || total < 2) return
+    window.clearTimeout(settleTimer.current)
+    positionAnimation.current?.stop()
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, position: position.get(), lastX: event.clientX, lastTime: performance.now(), velocity: 0, dragging: false }
   }
   const moveDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     const current = gesture.current
@@ -335,9 +290,14 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
       position.jump(position.get())
       event.currentTarget.setPointerCapture(event.pointerId)
       setDragging(true)
-      updateSettled(false)
     }
-    position.jump(clamp(current.position - clamp(dx / stride, -1.5, 1.5), 0, total - 1))
+    event.preventDefault()
+    const now = performance.now()
+    const elapsed = Math.max(1, now - current.lastTime)
+    current.velocity = (current.lastX - event.clientX) / elapsed / stride
+    current.lastX = event.clientX
+    current.lastTime = now
+    position.set(current.position - dx / stride)
   }
   const endDrag = (event: ReactPointerEvent<HTMLDivElement>, cancelled = false) => {
     const current = gesture.current
@@ -346,14 +306,14 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
     if (!current.dragging) return
     suppressClickUntil.current = performance.now() + 400
     setDragging(false)
-    const elapsed = Math.max(1, performance.now() - current.time)
-    const velocity = (current.x - event.clientX) / elapsed / stride
-    const next = cancelled ? target.current : Math.round(position.get() + clamp(velocity * 180, -0.65, 0.65))
-    settle(next)
+    const velocity = performance.now() - current.lastTime < 100 ? current.velocity : 0
+    const destination = position.get() + (cancelled || reduced ? 0 : clamp(velocity * 160, -0.25, 0.25))
+    settle(Math.round(destination))
   }
 
   if (!total) return null
-  const selected = items[active % total]
+  const selected = items[wrapIndex(active, total)]
+  const slots = total === 1 ? [0] : Array.from({ length: renderRadius * 2 + 1 }, (_, offset) => active + offset - renderRadius)
 
   return (
     <section id="work" className="curved-work" aria-labelledby="work-heading">
@@ -362,8 +322,8 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
         <span className="work-edition">SELECTED WORK / 01 to {String(total).padStart(2, '0')}</span>
       </div>
       <h2 id="work-heading" className="work-heading" aria-label="Work"><span aria-hidden="true">W<em>O</em>RK</span></h2>
-      <div className="work-scroll-track" ref={track}>
-      <div className="work-gallery" ref={gallery}>
+      <div className="work-gallery-wrap">
+      <div className="work-gallery">
         <div className="work-project-heading" aria-live="polite" aria-atomic="true">
           <h3><ProjectTitle title={selected.title} /></h3>
           <p>{selected.client}</p>
@@ -374,7 +334,7 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
           style={{ '--work-card-width': `${cardWidth}px` } as CSSProperties}
           role="region"
           aria-roledescription="carousel"
-          aria-label="Selected projects. Scroll, swipe, or use arrow keys to browse."
+          aria-label="Selected projects. Swipe horizontally, use Shift plus the mouse wheel, or use the arrow buttons to browse."
           tabIndex={0}
           onDragStart={event => event.preventDefault()}
           onPointerDown={startDrag}
@@ -395,19 +355,19 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
               settle(target.current + (event.key === 'ArrowRight' ? 1 : -1))
             } else if (event.key === 'Home' || event.key === 'End') {
               event.preventDefault()
-              settle(event.key === 'Home' ? 0 : total - 1)
+              settle(target.current - wrapIndex(target.current, total) + (event.key === 'Home' ? 0 : total - 1))
             }
           }}
         >
-          {items.map((project, index) => Math.abs(distance(index, active)) <= renderRadius && <GalleryCard
-            key={project.id}
-            project={project}
+          {slots.map(index => <GalleryCard
+            key={index}
+            project={items[wrapIndex(index, total)]}
             index={index}
             total={total}
             position={position}
+            bendPosition={bendPosition}
             stride={stride}
             active={index === active}
-            settled={index === active && settled && !dragging}
             visible={visible}
             reduced={reduced}
             select={settle}
@@ -415,16 +375,13 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
           />)}
         </div>
         <div className="work-gallery-footer">
-          <p className="work-swipe-hint"><span aria-hidden="true">↔</span> SCROLL TO EXPLORE</p>
-          <p className="work-pagination" aria-label={`Project ${active + 1} of ${total}`}><span>{String(active + 1).padStart(2, '0')}</span><span className="work-pagination-divider">/</span>{String(total).padStart(2, '0')}</p>
           <div className="work-controls">
-            <button onClick={() => settle(target.current - 1)} aria-label="Previous project" disabled={active === 0}>←</button>
-            <button onClick={() => settle(target.current + 1)} aria-label="Next project" disabled={active === total - 1}>→</button>
+            <button onClick={() => settle(target.current - 1)} aria-label="Previous project" disabled={total < 2}>←</button>
+            <button onClick={() => settle(target.current + 1)} aria-label="Next project" disabled={total < 2}>→</button>
           </div>
         </div>
       </div>
       </div>
-      <div className="work-outro"><span>DESIGNED WITH INTENTION. BUILT TO WORK.</span><span>KEEP EXPLORING ↓</span></div>
       {storeProject && <StoreChooser project={storeProject} close={closeStore} />}
     </section>
   )

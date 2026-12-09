@@ -208,6 +208,9 @@ function Hero() {
                 className="block pl-[6vw] md:pl-[14vw]"
               />
             </h1>
+            <span className="absolute right-0 top-[52vh] font-mono text-[9px] tracking-[0.3em] text-ink md:static md:mt-6 md:block md:text-right md:text-[10px] md:tracking-[0.25em] lg:text-sm lg:tracking-[0.45em]">
+              BASED&nbsp;&nbsp;IN&nbsp;&nbsp;INDORE
+            </span>
           </div>
 
           {/* ── portrait, reveals in place (top→bottom wipe) after the headline.
@@ -248,16 +251,6 @@ function Hero() {
               className="absolute -top-3 left-1/2 z-10 h-6 w-24 -translate-x-1/2 -rotate-3 bg-cream/75 shadow-sm backdrop-blur-[1px]"
             />
           </motion.div>
-
-          {/* ── right: location meta (sits under the photo on phones) ──
-                 Desktop `top` is derived, not guessed: the headline block starts
-                 at 16% and its two lines are vw-sized (2 × 12.5vw × 0.85 leading
-                 = 21.25vw) plus the @year span, so a fixed % would slide back
-                 under the letters on wider screens. The calc keeps it clear of
-                 the headline's baseline at every aspect ratio. */}
-          <span className="absolute right-6 top-[68%] z-30 font-mono text-[9px] tracking-[0.3em] text-ink md:right-10 md:top-[calc(16%_+_21.25vw_+_3.5rem)] md:text-sm md:tracking-[0.45em]">
-            BASED&nbsp;&nbsp;IN&nbsp;&nbsp;INDORE
-          </span>
 
           {/* ── bottom-centre intro line ── */}
           <p className="absolute inset-x-0 bottom-8 z-30 mx-auto max-w-lg px-6 text-center font-mono text-[10px] uppercase leading-relaxed tracking-wide text-ink/80 md:text-xs">
