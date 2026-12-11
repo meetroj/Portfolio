@@ -15,7 +15,7 @@ export default function BrandLogo({ className = '', full = false }: { className?
           <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -0.2126 -0.7152 -0.0722 0 1" />
         </filter>
       </defs>
-      <image href="/fonts/Meet%20Roj%20geometric%20MR%20logo.png" width="1254" height="1254" filter={`url(#${filterId})`} />
+      <image href="/fonts/mr-small.webp" width="1254" height="1254" filter={`url(#${filterId})`} />
     </svg>
   )
 }

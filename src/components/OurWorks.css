@@ -87,7 +87,6 @@
 .work-card-surface { position: absolute; inset: 0; }
 .work-curved-media { position: absolute; left: 0; top: -35%; width: 100%; height: 170%; pointer-events: none; opacity: 0; }
 .work-curved-media.is-ready { opacity: 1; }
-.work-card-surface:has(.work-curved-media.is-ready) > .work-card-poster,
 .work-card-surface:has(.work-curved-media.is-ready) > .work-card-video { visibility: hidden; }
 .work-card-poster {
   position: absolute;

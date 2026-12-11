@@ -49,8 +49,9 @@ const vertices = (() => {
   return new Float32Array(data)
 })()
 
-export default function CurvedProjectMedia({ video, poster, index, position, bendPosition, stride, enabled }: {
+export default function CurvedProjectMedia({ video, videoReady, poster, index, position, bendPosition, stride, enabled }: {
   video: RefObject<HTMLVideoElement | null>
+  videoReady: boolean
   poster: string
   index: number
   position: MotionValue<number>
@@ -131,12 +132,22 @@ export default function CurvedProjectMedia({ video, poster, index, position, ben
     const schedule = () => { if (!animation && !disposed) animation = requestAnimationFrame(draw) }
     const upload = (source: TexImageSource, width: number, height: number) => {
       if (disposed || gl.isContextLost()) return
-      if (textureWidth === width && textureHeight === height) {
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source)
-      } else {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
-        textureWidth = width
-        textureHeight = height
+      try {
+        if (textureWidth === width && textureHeight === height) {
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, source)
+        } else {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+          textureWidth = width
+          textureHeight = height
+        }
+      } catch {
+        element.classList.remove('is-ready')
+        return
+      }
+      // Check the first upload without stalling the GPU on every video frame.
+      if (!ready && gl.getError() !== gl.NO_ERROR) {
+        element.classList.remove('is-ready')
+        return
       }
       sourceWidth = width
       sourceHeight = height
@@ -145,11 +156,11 @@ export default function CurvedProjectMedia({ video, poster, index, position, ben
     }
     const image = new Image()
     image.onload = () => {
-      if (!media || media.readyState < 2) upload(image, image.naturalWidth, image.naturalHeight)
+      if (!videoReady || !media || media.readyState < 2) upload(image, image.naturalWidth, image.naturalHeight)
     }
     image.src = poster
     const uploadVideo = () => {
-      if (media && media.readyState >= 2 && media.currentTime !== lastTime && !document.hidden) {
+      if (videoReady && media && media.readyState >= 2 && media.currentTime !== lastTime && !document.hidden) {
         lastTime = media.currentTime
         upload(media, media.videoWidth, media.videoHeight)
       }
@@ -164,7 +175,7 @@ export default function CurvedProjectMedia({ video, poster, index, position, ben
       uploadVideo()
       fallbackFrame = requestAnimationFrame(fallback)
     }
-    if (media) {
+    if (media && videoReady) {
       if ('requestVideoFrameCallback' in media) videoFrame = media.requestVideoFrameCallback(frame)
       else fallbackFrame = requestAnimationFrame(fallback)
       media.addEventListener('loadeddata', uploadVideo)
@@ -209,7 +220,7 @@ export default function CurvedProjectMedia({ video, poster, index, position, ben
         if (!element.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext()
       }, 100))
     }
-  }, [video, poster, index, position, bendPosition, stride, enabled])
+  }, [video, videoReady, poster, index, position, bendPosition, stride, enabled])
 
   return <canvas ref={canvas} className="work-curved-media" aria-hidden="true" />
 }

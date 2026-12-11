@@ -40,21 +40,16 @@ function StickerTile({ sticker, index }: { sticker: typeof STICKERS[number]; ind
   useEffect(() => {
     const tile = tileRef.current
     if (!tile) return
-    // Fetch before the first interaction, without delaying the site's initial load.
+    // Warm GIFs only on interaction, so they cannot compete with project previews.
     const image = new Image()
     const preload = () => {
       if (!image.src) image.src = asset(sticker.gif)
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      preload()
-      observer.disconnect()
-    }, { rootMargin: '1200px' })
-    observer.observe(tile)
+    tile.addEventListener('pointerenter', preload)
     tile.addEventListener('pointerdown', preload)
     tile.addEventListener('focusin', preload)
     return () => {
-      observer.disconnect()
+      tile.removeEventListener('pointerenter', preload)
       tile.removeEventListener('pointerdown', preload)
       tile.removeEventListener('focusin', preload)
     }
@@ -154,7 +149,7 @@ function StickerTile({ sticker, index }: { sticker: typeof STICKERS[number]; ind
             else moveToTarget()
           }}
         >
-          <img src={asset(sticker.image)} alt={sticker.label} loading="lazy" draggable={false} />
+          <img src={asset(sticker.image.replace('.png', '.webp'))} alt={sticker.label} loading="lazy" fetchPriority="low" decoding="async" draggable={false} />
         </motion.button>
       </div>
       {!placed && <span className="sticker-instruction" aria-hidden="true">{mobile ? 'Tap to place' : 'Drag & drop'} <span>&#8599;</span></span>}

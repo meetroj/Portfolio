@@ -118,27 +118,38 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
   chooseApp: (project: WorkProject) => void
 }) {
   const video = useRef<HTMLVideoElement>(null)
+  const [videoReady, setVideoReady] = useState(false)
   const transform = useTransform(position, value => {
     const offset = total === 1 ? 0 : distance(index, value)
     return `translate3d(${offset * stride}px, 0, 0)`
   })
-  const videoVisible = !!project.video
-
   useEffect(() => {
     const element = video.current
-    if (!element) return
+    if (!element || !project.video || !visible || !active || reduced) return
+    const showVideo = () => setVideoReady(true)
+    const showPoster = () => setVideoReady(false)
     const syncPlayback = () => {
-      if (videoVisible && visible && (!mobile || active) && !reduced && !document.hidden) {
-        element.play().catch(() => {})
+      if (!document.hidden) {
+        element.play().catch(showPoster)
       } else element.pause()
     }
+    element.addEventListener('playing', showVideo)
+    element.addEventListener('waiting', showPoster)
+    element.addEventListener('error', showPoster)
+    element.src = project.video
     syncPlayback()
     document.addEventListener('visibilitychange', syncPlayback)
     return () => {
       element.pause()
+      element.removeEventListener('playing', showVideo)
+      element.removeEventListener('waiting', showPoster)
+      element.removeEventListener('error', showPoster)
+      element.removeAttribute('src')
+      element.load()
+      setVideoReady(false)
       document.removeEventListener('visibilitychange', syncPlayback)
     }
-  }, [videoVisible, visible, reduced, mobile, active])
+  }, [project.video, visible, reduced, active])
 
   return (
     <motion.div
@@ -156,20 +167,19 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
         alt=""
         draggable={false}
         decoding="async"
-        loading="lazy"
+        loading="eager"
+        fetchPriority={active ? 'high' : 'low'}
       />
       {project.video && <video
         ref={video}
-        className={`work-card-video${videoVisible ? ' is-visible' : ''}`}
-        src={project.video}
-        poster={project.image}
+        className={`work-card-video${videoReady && active ? ' is-visible' : ''}`}
         muted
         loop
         playsInline
-        preload="none"
+        preload="auto"
         aria-label={`${project.title} project preview`}
       />}
-      {!mobile && <CurvedProjectMedia video={video} poster={project.image} index={index} position={position} bendPosition={bendPosition} stride={stride} enabled={!reduced} />}
+      {!mobile && <CurvedProjectMedia video={video} videoReady={videoReady && active} poster={project.image} index={index} position={position} bendPosition={bendPosition} stride={stride} enabled={!reduced && visible} />}
       </div>
       {active && project.url && <a draggable={false} className="work-card-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.title}`} />}
       {active && project.stores && <button className="work-card-link" onClick={() => chooseApp(project)} aria-label={`Choose a store for ${project.title}`} aria-haspopup="dialog" />}
@@ -215,12 +225,6 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
   const stride = cardWidth + width * 0.035
   const renderRadius = Math.max(1, Math.floor((width + cardWidth) / (2 * stride) + 0.5))
 
-  useEffect(() => {
-    // Cache the small previews before a fast gesture brings a new card onscreen.
-    const previews = items.map(item => { const image = new Image(); image.src = item.image; return image })
-    return () => { previews.forEach(image => { image.onload = null }) }
-  }, [items])
-
   const followInput = useCallback((next: number) => {
     positionAnimation.current?.stop()
     inputTarget.current = clamp(next, position.get() - 1, position.get() + 1)
@@ -241,7 +245,8 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
     if (!element) return
     const resize = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
     resize.observe(element)
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '0px' })
+    // Warm the selected preview before the gallery reaches the viewport.
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '400px 0px' })
     observer.observe(element)
     const onResize = () => setHeight(window.innerHeight)
     window.addEventListener('resize', onResize)
