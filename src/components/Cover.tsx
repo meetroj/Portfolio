@@ -248,24 +248,24 @@ export default function Cover({ onDone }: { onDone: () => void }) {
       {/* ── three pinned notes, deliberately UNBALANCED across the wall ── */}
       <Note
         i={0}
-        title="Frontend"
-        body="React, TypeScript & Framer Motion."
+        title="Design"
+        body="Clear layouts and thoughtful interactions."
         color="#ffe533"
         rotate={-2}
         place={{ left: '6%', bottom: '9%' }}
       />
       <Note
         i={1}
-        title="Full-Stack"
-        body="Empty folder to shipped product."
+        title="Frontend"
+        body="Responsive websites, built with React."
         color="#fbfaf6"
         rotate={1}
         place={{ left: '44%', top: '52%', zIndex: 35 }}
       />
       <Note
         i={2}
-        title="Backend"
-        body="Node, Express & MongoDB APIs."
+        title="Android Apps"
+        body="Mobile design and React Native development."
         color="#6fd2ff"
         rotate={2}
         place={{ right: '7%', bottom: '16%' }}
@@ -299,7 +299,7 @@ export default function Cover({ onDone }: { onDone: () => void }) {
 
       {/* footer label */}
       <div className="absolute inset-x-0 bottom-5 z-[60] flex items-center justify-between px-6 font-mono text-[10px] uppercase tracking-[0.3em] text-ink/50 md:px-10">
-        <span>MERN Developer</span>
+        <span>Designer &amp; Developer</span>
         <span>Indore, India</span>
       </div>
     </motion.section>

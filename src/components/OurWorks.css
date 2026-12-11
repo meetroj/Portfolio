@@ -178,6 +178,16 @@
   .work-store-dialog { animation: none; }
   .work-store-preview, .work-store-close, .work-store-options a, .work-store-arrow { transition: none; }
 }
+
+@media (max-width: 767px) {
+  .curved-work { scroll-margin-top: 64px; }
+  .work-controls { gap: 12px; }
+  .work-controls button { width: 48px; height: 48px; font-size: 22px; }
+  .work-project-heading { height: auto; min-height: 100px; margin-bottom: 12px; padding: 0 16px 12px; }
+  .work-project-heading h3 { font-size: clamp(28px, 7vw, 48px); overflow-wrap: normal; }
+  .work-store-dialog { max-height: calc(100svh - 32px); overflow-y: auto; }
+  .work-store-close { min-width: 44px; min-height: 44px; }
+}
 .work-store-dialog.is-compact { width: min(500px, calc(100vw - 32px)); border-radius: 20px; }
 .work-store-dialog.is-ugcad { border: 1px solid #70809b80; background: radial-gradient(ellipse at 78% 33%, #1857ef 0%, #173c8b70 21%, transparent 51%), linear-gradient(135deg, #202938, #0d1622 60%, #10213b); color: #f7f8fc; box-shadow: 0 24px 80px #0008, inset 0 1px #ffffff14; }
 .is-compact .work-store-layout { display: block; }

@@ -91,7 +91,7 @@ export default function Navbar() {
   }
 
   return (
-    <header className={`site-header ${compact ? 'is-collapsed' : ''} ${open ? 'is-open' : ''} ${nameVisible ? 'shows-name' : ''}`}>
+    <header className={`site-header ${compact ? 'is-collapsed' : ''} ${open ? 'is-open' : ''} ${open || nameVisible ? 'shows-name' : ''}`}>
       <div
         className="header-shell"
         onPointerEnter={(event) => {

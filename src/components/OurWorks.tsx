@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom'
 import { SiApple, SiGoogleplay } from 'react-icons/si'
 import CurvedProjectMedia from './CurvedProjectMedia'
 import './OurWorks.css'
+import useMobileLayout from '../useMobileLayout'
 
 export type WorkProject = {
   id: string
@@ -27,16 +28,16 @@ export type WorkVideo = { id: string; title: string; year: string; src: string }
 type GalleryProject = WorkProject & { video?: string }
 
 const DEFAULT_PROJECTS: WorkProject[] = [
-  { id: 'creasume', title: 'Creasume', client: 'Creator platform', image: '/work/creasume.jpg', video: '/projects/Creasume-Website-Editorial-Cut.mp4', url: 'https://creasume.com' },
-  { id: 'shandeep', title: 'ShanDeep', client: 'Search to tender', image: '/work/shandeep.jpg', video: '/projects/ShanDeep-Search-to-Tender.mp4', url: 'https://www.procure-brain.in/' },
-  { id: 'ugcad', title: 'UGCad', client: 'UGC marketplace', image: '/work/ugcad.jpg', video: '/projects/UGCad-Website-Interaction-Cut.mp4', url: 'https://ugcad.io/' },
-  { id: 'homingo-customer-pro', title: 'Homingo App', client: 'Customer and professional apps', image: '/work/homingo-customer-pro.jpg', video: '/projects/Homingo-Customer-and-Pro.mp4', stores: { googlePlay: 'https://play.google.com/store/apps/details?id=com.homingo&hl=en_IN', appStore: 'https://apps.apple.com/in/app/homingo/id6807281603' } },
-  { id: 'ugcad-app', title: 'UGCad App', client: 'App design', image: '/work/ugcad-app.jpg', video: '/projects/UGCad-App-Design-Showcase.mp4', stores: { googlePlay: 'https://play.google.com/store/apps/details?id=com.ugcapp&hl=en_IN', appStore: 'https://apps.apple.com/in/app/ugcad/id6808193338' } },
-  { id: 'denz', title: 'DenZ', client: 'Website design', image: '/work/denz.jpg', video: '/projects/DenZ-Website-Design-Clean-Cut.mp4', url: 'https://www.denzlabel.com/' },
-  { id: 'homingo-portfolio', title: 'Homingo Portfolio', client: 'Portfolio showcase', image: '/work/homingo-portfolio.jpg', video: '/projects/Homingo-Portfolio-Showcase.mp4', url: 'https://itshomingo.com/' },
-  { id: 'actipro', title: 'Actipro', client: 'Website design', image: '/work/actipro.jpg', video: '/projects/Actipro-Website-Design-Showcase.mp4', url: 'https://actiprofoods.com/' },
-  { id: 'coracure-app', title: 'CoraCure App', client: 'Patient and doctor apps', image: '/work/coracure-app.jpg', video: '/projects/CoraCure-Patient-and-Doctor-Apps-Final.mp4', stores: { googlePlay: 'https://play.google.com/store/apps/details?id=com.coracure.doctor&hl=en_IN' } },
-  { id: 'coracure-portfolio', title: 'CoraCure Portfolio', client: 'Portfolio showcase', image: '/work/coracure-portfolio.jpg', video: '/projects/CoraCure-Portfolio-Showcase.mp4', url: 'https://coracure.in/' },
+  { id: 'creasume', title: 'Creasume', client: 'Web design & frontend development', image: '/work/creasume.jpg', video: '/projects/Creasume-Website-Editorial-Cut.mp4', url: 'https://creasume.com' },
+  { id: 'shandeep', title: 'ShanDeep', client: 'Web design & frontend development', image: '/work/shandeep.jpg', video: '/projects/ShanDeep-Search-to-Tender.mp4', url: 'https://www.procure-brain.in/' },
+  { id: 'ugcad', title: 'UGCad', client: 'Web design & frontend development', image: '/work/ugcad.jpg', video: '/projects/UGCad-Website-Interaction-Cut.mp4', url: 'https://ugcad.io/' },
+  { id: 'homingo-customer-pro', title: 'Homingo App', client: 'Customer & pro Android app design & development', image: '/work/homingo-customer-pro.jpg', video: '/projects/Homingo-Customer-and-Pro.mp4', stores: { googlePlay: 'https://play.google.com/store/apps/details?id=com.homingo&hl=en_IN', appStore: 'https://apps.apple.com/in/app/homingo/id6807281603' } },
+  { id: 'ugcad-app', title: 'UGCad App', client: 'Android app design & development', image: '/work/ugcad-app.jpg', video: '/projects/UGCad-App-Design-Showcase.mp4', stores: { googlePlay: 'https://play.google.com/store/apps/details?id=com.ugcapp&hl=en_IN', appStore: 'https://apps.apple.com/in/app/ugcad/id6808193338' } },
+  { id: 'denz', title: 'DenZ', client: 'Web design & frontend development', image: '/work/denz.jpg', video: '/projects/DenZ-Website-Design-Clean-Cut.mp4', url: 'https://www.denzlabel.com/' },
+  { id: 'homingo-portfolio', title: 'Homingo Website', client: 'Web design & frontend development', image: '/work/homingo-portfolio.jpg', video: '/projects/Homingo-Portfolio-Showcase.mp4', url: 'https://itshomingo.com/' },
+  { id: 'actipro', title: 'Actipro', client: 'Web design & frontend development', image: '/work/actipro.jpg', video: '/projects/Actipro-Website-Design-Showcase.mp4', url: 'https://actiprofoods.com/' },
+  { id: 'coracure-app', title: 'CoraCure App', client: 'Patient & doctor Android app design & development', image: '/work/coracure-app.jpg', video: '/projects/CoraCure-Patient-and-Doctor-Apps-Final.mp4', stores: { googlePlay: 'https://play.google.com/store/apps/details?id=com.coracure.doctor&hl=en_IN' } },
+  { id: 'coracure-portfolio', title: 'CoraCure Website', client: 'Web design & frontend development', image: '/work/coracure-portfolio.jpg', video: '/projects/CoraCure-Portfolio-Showcase.mp4', url: 'https://coracure.in/' },
 ]
 const DEFAULT_VIDEOS: WorkVideo[] = []
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
@@ -102,7 +103,7 @@ function StoreChooser({ project, close }: { project: WorkProject; close: () => v
   )
 }
 
-const GalleryCard = memo(function GalleryCard({ project, index, total, position, bendPosition, stride, active, visible, reduced, select, chooseApp }: {
+const GalleryCard = memo(function GalleryCard({ project, index, total, position, bendPosition, stride, active, visible, reduced, mobile, select, chooseApp }: {
   project: GalleryProject
   index: number
   total: number
@@ -112,6 +113,7 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
   active: boolean
   visible: boolean
   reduced: boolean
+  mobile: boolean
   select: (index: number) => void
   chooseApp: (project: WorkProject) => void
 }) {
@@ -126,7 +128,7 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
     const element = video.current
     if (!element) return
     const syncPlayback = () => {
-      if (videoVisible && visible && !reduced && !document.hidden) {
+      if (videoVisible && visible && (!mobile || active) && !reduced && !document.hidden) {
         element.play().catch(() => {})
       } else element.pause()
     }
@@ -136,7 +138,7 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
       element.pause()
       document.removeEventListener('visibilitychange', syncPlayback)
     }
-  }, [videoVisible, visible, reduced])
+  }, [videoVisible, visible, reduced, mobile, active])
 
   return (
     <motion.div
@@ -154,6 +156,7 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
         alt=""
         draggable={false}
         decoding="async"
+        loading="lazy"
       />
       {project.video && <video
         ref={video}
@@ -166,7 +169,7 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
         preload="none"
         aria-label={`${project.title} project preview`}
       />}
-      <CurvedProjectMedia video={video} poster={project.image} index={index} position={position} bendPosition={bendPosition} stride={stride} enabled={!reduced} />
+      {!mobile && <CurvedProjectMedia video={video} poster={project.image} index={index} position={position} bendPosition={bendPosition} stride={stride} enabled={!reduced} />}
       </div>
       {active && project.url && <a draggable={false} className="work-card-link" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${project.title}`} />}
       {active && project.stores && <button className="work-card-link" onClick={() => chooseApp(project)} aria-label={`Choose a store for ${project.title}`} aria-haspopup="dialog" />}
@@ -176,6 +179,7 @@ const GalleryCard = memo(function GalleryCard({ project, index, total, position,
 })
 
 export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT_VIDEOS }: { projects?: WorkProject[]; videos?: WorkVideo[] }) {
+  const mobile = useMobileLayout()
   const [storeProject, setStoreProject] = useState<WorkProject | null>(null)
   const chooseApp = useCallback((project: WorkProject) => setStoreProject(project), [])
   const closeStore = useCallback(() => setStoreProject(null), [])
@@ -347,7 +351,7 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
   return (
     <section id="work" className="curved-work" aria-labelledby="work-heading">
       <div className="work-intro">
-        <p className="work-eyebrow">A FEW THINGS I'VE PUT INTO THE WORLD</p>
+        <p className="work-eyebrow">WEBSITES & ANDROID APPS I DESIGN AND DEVELOP</p>
         <span className="work-edition">SELECTED WORK / 01 to {String(total).padStart(2, '0')}</span>
       </div>
       <h2 id="work-heading" className="work-heading" aria-label="Work"><span aria-hidden="true">W<em>O</em>RK</span></h2>
@@ -399,6 +403,7 @@ export default function OurWorks({ projects = DEFAULT_PROJECTS, videos = DEFAULT
             active={index === active}
             visible={visible}
             reduced={reduced}
+            mobile={mobile}
             select={settle}
             chooseApp={chooseApp}
           />)}

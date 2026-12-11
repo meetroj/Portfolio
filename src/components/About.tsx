@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import './About.css'
+import useMobileLayout from '../useMobileLayout'
 
 type ThreadLayout = {
   width: number; height: number; path: string; tail: string; frontLoop: string
@@ -14,7 +15,8 @@ export default function About() {
   const textRef = useRef<HTMLDivElement>(null)
   const clipId = useId().replace(/:/g, '')
   const [thread, setThread] = useState<ThreadLayout | null>(null)
-  const reducedMotion = useReducedMotion()
+  const mobile = useMobileLayout()
+  const reducedMotion = useReducedMotion() || mobile
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end end'],
@@ -142,8 +144,8 @@ export default function About() {
 
       <div className="about-statement-footer">
         <p>
-          Full-stack developer building thoughtful digital experiences,
-          modern web apps, and the systems behind them.
+          I design interfaces and build responsive websites and Android apps,
+          with a focus on clear layouts, smooth interactions and everyday usability.
         </p>
       </div>
       </div>

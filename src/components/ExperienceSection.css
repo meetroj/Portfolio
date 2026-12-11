@@ -35,7 +35,7 @@
   list-style: none;
 }
 .skills-item { position: relative; grid-column: span 2; }
-.skills-item:nth-child(11) { grid-column: 3 / span 2; }
+.skills-item:nth-last-child(3):nth-child(5n + 1) { grid-column: 3 / span 2; }
 .skill-logo {
   position: relative;
   display: flex;
@@ -75,8 +75,8 @@
   .skills-stage { padding: 88px 20px 60px; min-height: 580px; }
   .skills-heading { font-size: 16vw; }
   .skills-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 12px; }
-  .skills-item, .skills-item:nth-child(11) { grid-column: auto; }
-  .skills-item:last-child { grid-column: 2; }
+  .skills-grid .skills-item { grid-column: auto; }
+  .skills-grid .skills-item:last-child:nth-child(3n + 1) { grid-column: 2; }
   .skill-logo { min-height: 78px; }
   .skill-name { top: calc(50% + 30px); font-size: 9px; }
   .skills-caption { left: 20px; bottom: 24px; font-size: 10px; }
@@ -87,4 +87,18 @@
   .skills-stage { position: relative; }
   .skill-icon, .skill-name { transition: none; }
   .skills-item.is-active .skill-icon, .skills-item.is-neighbor .skill-icon { transform: none; }
+}
+
+@media (max-width: 767px) {
+  .skills-section { height: auto; scroll-margin-top: 72px; }
+  .skills-stage { position: relative; height: auto; min-height: 0; display: flex; flex-direction: column; gap: 40px; padding: 72px 24px 48px; overflow: visible; }
+  .skills-heading { opacity: 1 !important; font-size: clamp(48px, 12vw, 80px); }
+  .skills-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 12px; }
+  .skills-grid .skills-item { grid-column: auto; }
+  .skills-grid .skills-item:last-child:nth-child(3n + 1) { grid-column: 2; }
+  .skill-logo { min-height: 88px; flex-direction: column; gap: 14px; }
+  .skill-icon { width: 36px; height: 36px; }
+  .skill-name { position: static; transform: none !important; opacity: 1; font-size: 10px; white-space: normal; text-align: center; }
+  .skills-item.is-active .skill-icon, .skills-item.is-neighbor .skill-icon { transform: none; }
+  .skills-caption { position: static; text-align: center; line-height: 1.6; }
 }

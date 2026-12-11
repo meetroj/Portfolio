@@ -23,12 +23,12 @@ export default function Hero() {
       <h1 className="display text-center text-[16vw] leading-[0.85] md:text-[14vw] lg:text-[13vw]">
         <span className="block overflow-hidden">
           <motion.span custom={0} variants={word} initial="hidden" animate="show" className="block">
-            Software
+            Designer
           </motion.span>
         </span>
         <span className="block overflow-hidden">
           <motion.span custom={1} variants={word} initial="hidden" animate="show" className="block">
-            Engineer
+            Developer
           </motion.span>
         </span>
       </h1>

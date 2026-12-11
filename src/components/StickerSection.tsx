@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion } from 'framer-motion'
 import './StickerSection.css'
+import useMobileLayout from '../useMobileLayout'
 import { STICKER_OUTLINES } from './stickerOutlines'
 
 const STICKERS = [
@@ -23,6 +24,7 @@ function StickerTargetShape({ image }: { image: string }) {
 }
 
 function StickerTile({ sticker, index }: { sticker: typeof STICKERS[number]; index: number }) {
+  const mobile = useMobileLayout()
   const tileRef = useRef<HTMLDivElement>(null)
   const targetRef = useRef<HTMLDivElement>(null)
   const stickerRef = useRef<HTMLButtonElement>(null)
@@ -124,7 +126,7 @@ function StickerTile({ sticker, index }: { sticker: typeof STICKERS[number]; ind
           type="button"
           className="draggable-sticker"
           style={{ x, y, rotate: sticker.tilt }}
-          drag
+          drag={!mobile}
           dragConstraints={bounds}
           dragMomentum={false}
           dragElastic={0.08}
@@ -155,7 +157,7 @@ function StickerTile({ sticker, index }: { sticker: typeof STICKERS[number]; ind
           <img src={asset(sticker.image)} alt={sticker.label} loading="lazy" draggable={false} />
         </motion.button>
       </div>
-      {!placed && <span className="sticker-instruction" aria-hidden="true">Drag & drop <span>&#8599;</span></span>}
+      {!placed && <span className="sticker-instruction" aria-hidden="true">{mobile ? 'Tap to place' : 'Drag & drop'} <span>&#8599;</span></span>}
       <span className="sticker-tile-number" aria-hidden="true">0{index + 1}</span>
       <span className="sticker-status" role="status">{placed ? `${sticker.label} sticker placed. ${revealReady ? 'Animation revealed.' : 'Loading animation.'}` : ''}</span>
     </div>

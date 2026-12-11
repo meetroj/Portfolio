@@ -14,6 +14,7 @@ import OurWorks from './components/OurWorks'
 import ExperienceSection from './components/ExperienceSection'
 import StickerSection from './components/StickerSection'
 import Contact from './components/Contact'
+import useMobileLayout from './useMobileLayout'
 import Footer from './components/Footer'
 
 /** A word whose letters drop out of a mask on load, radiating from the centre. */
@@ -113,9 +114,9 @@ function StickerFace() {
       }}
       className="px-7 pb-6 pt-5 font-display text-lg font-semibold uppercase leading-tight tracking-tight text-ink md:text-2xl"
     >
-      <p>/ Designer</p>
-      <p>/ Developer</p>
-      <p>/ Problem Solver</p>
+      <p>/ Design</p>
+      <p>/ Web development</p>
+      <p>/ Android apps</p>
     </div>
   )
 }
@@ -166,6 +167,7 @@ function PeelStrip({ peel, i }: { peel: MotionValue<number>; i: number }) {
 
 /** Editorial hero: giant role headline, centred portrait, corner meta. */
 function Hero() {
+  const mobile = useMobileLayout()
   // the stack sticker is APPLIED on load: it starts rolled into a tube (peel=1)
   // and unrolls flat onto the page (peel→0), then just stays there.
   const peel = useMotionValue(1)
@@ -186,7 +188,7 @@ function Hero() {
     // a plain screen that scrolls up and away normally; the next section's
     // curved black cap follows directly beneath it in the flow, so the curve
     // replaces the straight boundary line as it enters from the bottom
-    <div id="home" className="relative h-screen bg-cream text-ink">
+    <div id="home" className="hero-section relative h-screen bg-cream text-ink">
       <div className="relative h-full overflow-hidden">
         <motion.div
           initial={{ y: '-100%' }}
@@ -195,20 +197,20 @@ function Hero() {
           className="relative h-full w-full"
         >
           {/* ── giant role headline + index number ── */}
-          <div className="absolute inset-x-6 top-[16%] z-10 md:inset-x-10">
+          <div className="hero-heading absolute inset-x-6 top-[16%] z-10 md:inset-x-10">
             {/* counts up to 2027 once the Software/Developer reveal lands */}
             <span className="mb-1 block font-mono text-xs tabular-nums tracking-[0.25em] text-ink/70 md:text-sm">
               @<CountUp to={2027} delay={1.55} duration={1.4} />
             </span>
             <h1 className="font-display font-black uppercase leading-[0.85] tracking-tight text-[13vw] md:text-[12.5vw]">
-              <AutoRevealWord text="Software" base={0.35} className="block" />
+              <AutoRevealWord text="Designer" base={0.35} className="block" />
               <AutoRevealWord
                 text="Developer"
                 base={0.6}
                 className="block pl-[6vw] md:pl-[14vw]"
               />
             </h1>
-            <span className="absolute right-0 top-[52vh] font-mono text-[9px] tracking-[0.3em] text-ink md:static md:mt-6 md:block md:text-right md:text-[10px] md:tracking-[0.25em] lg:text-sm lg:tracking-[0.45em]">
+            <span className="hero-location absolute right-0 top-[52vh] font-mono text-[9px] tracking-[0.3em] text-ink md:static md:mt-6 md:block md:text-right md:text-[10px] md:tracking-[0.25em] lg:text-sm lg:tracking-[0.45em]">
               BASED&nbsp;&nbsp;IN&nbsp;&nbsp;INDORE
             </span>
           </div>
@@ -220,11 +222,14 @@ function Hero() {
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             transition={{ delay: 0.4, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
             style={{ x: '-50%' }}
-            className="absolute left-1/2 top-[34%] z-20 w-[52vw] max-w-56 md:top-[36%] md:w-[44vw] md:max-w-75"
+            className="hero-portrait absolute left-1/2 top-[34%] z-20 w-[52vw] max-w-56 md:top-[36%] md:w-[44vw] md:max-w-75"
           >
             <img
               src="/showreel-poster.jpeg"
               alt="Meet Roj"
+              width={600}
+              height={750}
+              fetchPriority="high"
               className="aspect-4/5 w-full object-cover grayscale"
             />
           </motion.div>
@@ -232,13 +237,13 @@ function Hero() {
           {/* ── left: what I do, a sticker that UNROLLS onto the page on load ── */}
           <motion.div
             style={{ opacity: stickerOpacity }}
-            className="absolute bottom-[9%] left-6 z-30 origin-bottom-left -rotate-4 scale-[0.66] md:left-10 md:scale-100"
+            className="hero-sticker absolute bottom-[9%] left-6 z-30 origin-bottom-left -rotate-4 scale-[0.66] md:left-10 md:scale-100"
           >
             <div
               style={{ width: STICKER_W, height: STICKER_H, perspective: 700 }}
               className="relative transform-3d drop-shadow-[0_14px_22px_rgba(13,13,13,0.45)]"
             >
-              {Array.from({ length: STRIPS }).map((_, i) => (
+              {mobile ? <StickerFace /> : Array.from({ length: STRIPS }).map((_, i) => (
                 <PeelStrip key={i} peel={peel} i={i} />
               ))}
             </div>
@@ -253,9 +258,9 @@ function Hero() {
           </motion.div>
 
           {/* ── bottom-centre intro line ── */}
-          <p className="absolute inset-x-0 bottom-8 z-30 mx-auto max-w-lg px-6 text-center font-mono text-[10px] uppercase leading-relaxed tracking-wide text-ink/80 md:text-xs">
-            I&rsquo;m a MERN stack developer who takes client projects from an
-            empty folder to a finished, working product.
+          <p className="hero-intro absolute inset-x-0 bottom-8 z-30 mx-auto max-w-lg px-6 text-center font-mono text-[10px] uppercase leading-relaxed tracking-wide text-ink/80 md:text-xs">
+            I design and develop responsive websites and Android apps,
+            bringing interfaces to life from the first layout to the final interaction.
           </p>
         </motion.div>
 

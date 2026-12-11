@@ -103,3 +103,11 @@
   .about-statement { height: auto; }
   .about-statement-stage { position: relative; }
 }
+
+@media (max-width: 767px) {
+  .about-statement { height: auto; scroll-margin-top: 72px; }
+  .about-statement-stage { position: relative; height: auto; min-height: 0; justify-content: flex-start; padding: 72px 20px 48px; }
+  .about-statement-heading { font-size: 13vw; line-height: .94; }
+  .about-statement-footer { margin-top: 44px; }
+  .about-statement-footer > p { max-width: 36ch; font-size: 13px; line-height: 1.8; }
+}

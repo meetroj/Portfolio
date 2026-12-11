@@ -2,25 +2,32 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from 'framer-motion'
 import {
   SiReact, SiTypescript, SiNextdotjs, SiTailwindcss, SiFramer,
-  SiNodedotjs, SiExpress, SiPython, SiMongodb, SiPostgresql,
-  SiDocker, SiGit, SiFigma,
+  SiJavascript, SiAndroid, SiHtml5, SiCss, SiGit, SiFigma,
+  SiGsap, SiThreedotjs, SiWebgl,
 } from 'react-icons/si'
+import { Sparkles, Waves } from 'lucide-react'
 import './ExperienceSection.css'
+import useMobileLayout from '../useMobileLayout'
 
 const STACK = [
+  { Icon: SiFigma, name: 'Figma', color: '#f24e1e' },
   { Icon: SiReact, name: 'React', color: '#61dafb' },
   { Icon: SiTypescript, name: 'TypeScript', color: '#3178c6' },
   { Icon: SiNextdotjs, name: 'Next.js', color: '#ffffff' },
   { Icon: SiTailwindcss, name: 'Tailwind CSS', color: '#38bdf8' },
   { Icon: SiFramer, name: 'Framer Motion', color: '#bb4bff' },
-  { Icon: SiNodedotjs, name: 'Node.js', color: '#5fa04e' },
-  { Icon: SiExpress, name: 'Express', color: '#ffffff' },
-  { Icon: SiPython, name: 'Python', color: '#ffd343' },
-  { Icon: SiMongodb, name: 'MongoDB', color: '#47a248' },
-  { Icon: SiPostgresql, name: 'PostgreSQL', color: '#699eca' },
-  { Icon: SiDocker, name: 'Docker', color: '#2496ed' },
+  { Icon: SiGsap, name: 'GSAP', color: '#88ce02' },
+  { Icon: SiThreedotjs, name: 'Three.js', color: '#ffffff' },
+  { Icon: SiReact, name: 'React Three Fiber', color: '#61dafb' },
+  { Icon: SiWebgl, name: 'WebGL', color: '#e44444' },
+  { Icon: Sparkles, name: 'CSS Animation', color: '#ffd166' },
+  { Icon: Waves, name: 'Lenis', color: '#c7b5ff' },
+  { Icon: SiJavascript, name: 'JavaScript', color: '#f7df1e' },
+  { Icon: SiReact, name: 'React Native', color: '#61dafb' },
+  { Icon: SiAndroid, name: 'Android', color: '#3ddc84' },
+  { Icon: SiHtml5, name: 'HTML', color: '#e34f26' },
+  { Icon: SiCss, name: 'CSS', color: '#1572b6' },
   { Icon: SiGit, name: 'Git', color: '#f05032' },
-  { Icon: SiFigma, name: 'Figma', color: '#f24e1e' },
 ]
 
 function SkillReveal({ row, progress, reducedMotion, elementRef, className, children }: {
@@ -51,7 +58,8 @@ function SkillReveal({ row, progress, reducedMotion, elementRef, className, chil
 export default function ExperienceSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const itemRefs = useRef<(HTMLLIElement | null)[]>([])
-  const reducedMotion = useReducedMotion()
+  const mobile = useMobileLayout()
+  const reducedMotion = useReducedMotion() || mobile
   const [columns, setColumns] = useState(() => window.innerWidth <= 600 ? 3 : 5)
   const [interaction, setInteraction] = useState<{ active: number; neighbors: number[] } | null>(null)
   const scrollYProgress = useMotionValue(0)
@@ -138,7 +146,7 @@ export default function ExperienceSection() {
             </SkillReveal>
           ))}
         </ul>
-        <p className="skills-caption">The tools behind my work.</p>
+        <p className="skills-caption">My toolkit for design, development, motion and interactive effects.</p>
       </div>
     </section>
   )

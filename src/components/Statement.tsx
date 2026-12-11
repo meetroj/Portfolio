@@ -9,9 +9,9 @@ import {
 import Matter from 'matter-js'
 
 const PARTS = [
-  { t: 'Development', dim: false },
-  { t: 'is not just writing code, but', dim: true },
-  { t: 'a tool for solving real problems and growth.', dim: false },
+  { t: 'Design and development', dim: false },
+  { t: 'come together in', dim: true },
+  { t: 'websites and Android apps made for real people.', dim: false },
 ]
 
 const WORDS = PARTS.flatMap((p) => p.t.split(' ').map((w) => ({ w, dim: p.dim })))

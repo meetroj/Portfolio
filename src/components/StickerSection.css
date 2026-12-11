@@ -41,3 +41,8 @@
   .sticker-instruction { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .is-reveal-ready .sticker-reveal { animation: none; } .sticker-target { transition: none; } }
+
+@media (max-width: 767px) {
+  .draggable-sticker { touch-action: pan-y pinch-zoom; cursor: pointer; }
+  .sticker-section-header p { font-size: 12px; line-height: 1.6; }
+}
